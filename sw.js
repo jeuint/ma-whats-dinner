@@ -1,4 +1,4 @@
-const CACHE_NAME = "ma-whats-dinner-v2";
+const CACHE_NAME = "ma-whats-dinner-v3";
 const BASE = new URL("./", self.location);
 
 const ASSET_FILES = [
@@ -7,6 +7,7 @@ const ASSET_FILES = [
   "app.js",
   "data-seed.js",
   "recipe-details.js",
+  "recipes-extra.js",
   "protein-boosts.js",
   "manifest.webmanifest",
   "icons/icon.svg",
