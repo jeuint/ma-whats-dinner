@@ -142,6 +142,25 @@
     return window.MEALBOX_PROTEIN_FALLBACK || null;
   }
 
+  function mealHasHighProteinLabel(key, meta) {
+    const tags = meta?.tags || [];
+    if (tags.includes("protein")) return true;
+    const p = window.MEALBOX_PROTEIN || {};
+    let entry = p[key];
+    if (!entry) {
+      const lower = (key || "").toLowerCase();
+      for (const [k, v] of Object.entries(p)) {
+        if (lower.includes(k) || k.includes(lower)) {
+          entry = v;
+          break;
+        }
+      }
+    }
+    if (!entry) return false;
+    if (entry.badge === "HP") return true;
+    return (entry.tags || []).includes("protein");
+  }
+
   function aggregateWeekItems(meals) {
     const map = new Map();
     const addLine = (line) => {
@@ -337,10 +356,9 @@
       const liked = getLiked().includes(key);
 
       const card = document.createElement("article");
-      const hpBadge =
-        isHighProtein() || proteinMeta?.badge === "HP"
-          ? '<span class="hp-badge">High protein</span>'
-          : "";
+      const hpBadge = mealHasHighProteinLabel(key, meta)
+        ? '<span class="hp-badge">High protein</span>'
+        : "";
       card.className = "recipe-pick-card";
       card.innerHTML = `
         <img src="${img}" alt="" loading="lazy" referrerpolicy="no-referrer" />
