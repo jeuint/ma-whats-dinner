@@ -14,13 +14,22 @@ Meal planner with **month calendar**, **Sounds good** recipes, **Rich shit** spl
 
 Agents and future you should treat that file as the source of truth before changing the app.
 
-| Topic | Where in `DOMINIC-RULES.md` |
-|--------|------------------------------|
-| Open only live URL | Opening the app |
-| Ma What's Dinner branding (no Kitchen OS, no version badge) | Branding & UI |
-| No beans / fish / mustard / mushrooms / onion, flex Fri–Sat | Household & diet |
-| Unique Pexels photos, no local image files | Photos |
-| GitHub Pages = canonical deploy | Deploy & git |
+## Design standards (Neon Bento)
+
+**[DESIGN-STANDARDS.md](./DESIGN-STANDARDS.md)** — colors, typography, bento grid, tiles/tabs/buttons, imagery, and what not to change. **Read this before editing `styles.css` or layout.**
+
+| Topic | Document |
+|--------|-----------|
+| Product & behavior rules | [DOMINIC-RULES.md](./DOMINIC-RULES.md) |
+| Visual & UI system | [DESIGN-STANDARDS.md](./DESIGN-STANDARDS.md) |
+
+| Topic | Where |
+|--------|--------|
+| Open only live URL | `DOMINIC-RULES.md` → Opening the app |
+| Lime/cyan palette, centered title, daily joke | `DESIGN-STANDARDS.md` |
+| No beans / fish / mustard / mushrooms / onion, flex Fri–Sat | `DOMINIC-RULES.md` → Household & diet |
+| Unique Pexels photos, no local image files | `DOMINIC-RULES.md` → Photos |
+| GitHub Pages = canonical deploy | `DOMINIC-RULES.md` → Deploy & git |
 
 ---
 

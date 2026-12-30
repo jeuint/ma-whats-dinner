@@ -31,6 +31,22 @@ Compiled from everything you asked for in this chat (budget, life, **Ma What's D
 
 ---
 
+## Design standards
+
+Full Neon Bento style guide (colors, type, bento grid, components, imagery, PWA look):
+
+**[DESIGN-STANDARDS.md](./DESIGN-STANDARDS.md)**
+
+Summary:
+
+- **Palette:** dark `#0b0f14` / panels `#141b24`, **lime** primary `#c8f542`, **cyan** secondary `#5eead4`, **hot** `#ff6b4a` for “today.”
+- **Header:** centered mega title + cyan daily joke; utilities top-right only (ZIP, install).
+- **Layout:** 12-col bento on **This week**; other tabs in `.panel-sheet.tile`; max width 1100px.
+- **Type:** Segoe UI/system; uppercase micro-labels on tiles and tabs.
+- **Don’t:** Kitchen OS, version badges, or desktop layout changes when fixing mobile spacing.
+
+---
+
 ## Household & diet rules (baked into the app)
 
 - **Family:** 3–4 people; **ZIP** default **92021** (El Cajon area).
@@ -122,6 +138,7 @@ Compiled from everything you asked for in this chat (budget, life, **Ma What's D
 
 | Area | Files |
 |------|--------|
+| Design system | `DESIGN-STANDARDS.md`, `styles.css` |
 | Layout / header | `index.html`, `styles.css` |
 | Logic, joke, tabs, HP badges | `app.js` |
 | PWA | `sw.js`, `manifest.webmanifest`, icons |
