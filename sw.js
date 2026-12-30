@@ -1,4 +1,4 @@
-const CACHE_NAME = "ma-whats-dinner-v12";
+const CACHE_NAME = "ma-whats-dinner-v13";
 const BASE = new URL("./", self.location);
 
 const ASSET_FILES = [
@@ -34,9 +34,34 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
+function isAppShell(request) {
+  if (request.mode === "navigate") return true;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return false;
+  const path = url.pathname.replace(/\/$/, "") || "/";
+  const basePath = new URL("./", self.location).pathname.replace(/\/$/, "") || "";
+  const leaf = path.slice(basePath.length) || "index.html";
+  return leaf === "index.html" || leaf === "" || request.destination === "document";
+}
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
+
+  if (isAppShell(request)) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response && response.status === 200 && response.type === "basic") {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(request))
+    );
+    return;
+  }
 
   event.respondWith(
     caches.match(request).then((cached) => {
