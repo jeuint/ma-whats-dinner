@@ -326,7 +326,7 @@
           : "";
       card.className = "recipe-pick-card";
       card.innerHTML = `
-        <img src="${img}" alt="" loading="lazy" />
+        <img src="${img}" alt="" loading="lazy" referrerpolicy="no-referrer" />
         <div class="pick-body">
           <h3>${title}</h3>${hpBadge}
           <p class="pitch">${meta.pitch || ""}</p>
@@ -364,7 +364,7 @@
         const card = document.createElement("article");
         card.className = "recipe-pick-card rich-pick-card";
         card.innerHTML = `
-        <img src="${img}" alt="" loading="lazy" />
+        <img src="${img}" alt="" loading="lazy" referrerpolicy="no-referrer" />
         <div class="pick-body">
           <span class="rich-cost-badge">~$${r.estCost} groceries</span>
           <h3>${title}</h3>
@@ -533,7 +533,7 @@
       }
       const title = day.flex ? "Flex night" : day.meal || "Nothing planned";
       card.innerHTML = `
-        <img src="${imgSrc}" alt="" loading="lazy" />
+        <img src="${imgSrc}" alt="" loading="lazy" referrerpolicy="no-referrer" />
         <div class="body">
           <div class="dow">${day.dow} · ${day.label}</div>
           <h3>${title}</h3>

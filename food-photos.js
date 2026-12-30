@@ -1,104 +1,99 @@
-/* Per-dish Unsplash heroes — single source of truth for all tabs */
+/* Remote food photos only (Pexels CDN) — nothing stored on your PC */
 (function () {
-  const q = (id) => `https://images.unsplash.com/${id}?w=600&q=80`;
+  const p = (id) =>
+    `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=800&h=600&fit=crop`;
 
   /** @type {Record<string, string>} */
   const PHOTOS = {
-    // --- January / Sounds good (data-seed) ---
-    "sticky soy-ginger beef + rice": q("photo-1512058564366-03c941334870"),
-    "butter chicken + rice": q("photo-1601050690597-df0568f70950"),
-    "carne asada tacos + lime rice": q("photo-1565299585323-38d6b0865b47"),
-    "cheesy italian chicken + wedges": q("photo-1604908177295-5e594d977bc8"),
-    "chicken chow mein": q("photo-1617093727343-374698b1b08d"),
-    "one-pot cheeseburger pasta": q("photo-1621996346565-e3dbc646d9a9"),
-    "baked ziti + garlic bread": q("photo-1574894709920-11b28e7367e3"),
-    "creamy pesto chicken pasta": q("photo-1473093290393-86196f1d54a7"),
-    "teriyaki beef tacos + slaw": q("photo-1551504734-5ee1c4a1479b"),
-    "chipotle beef rigatoni": q("photo-1563379926898-05f4575a48d8"),
-    "spaghetti meat sauce": q("photo-1626847037657-e422d6b97595"),
-    "mango salsa beef tacos": q("photo-1512058564366-03c941334870"),
-    "skillet chicken parm": q("photo-1632778149955-e80f8ceca2e6"),
-    "chili cheese dogs + tots": q("photo-1612392062798-450bf192371d"),
-    "honey-soy chicken rice bowls": q("photo-1546069941-3f0df091-cbda"),
-    "hot honey pepperoni flatbread": q("photo-1513104890138-7c749659a591"),
-    "bbq pork chops + mashed potatoes": q("photo-14321343A638182e3eb2c35d0b"),
-    "ziti w/ ricotta": q("photo-1574894709920-11b28e7367e3"),
-    "buffalo chicken wraps": q("photo-1626700051175-6818013e1d4f"),
-    "thai basil beef + rice": q("photo-1604908176997-125f25cc6f3d"),
-    "sausage ravioli skillet": q("photo-1587743867766-bef61dc14d06"),
-    "sweet-spicy chicken lo mein": q("photo-1617093727343-374698b1b08d"),
-    "sheet pan bbq chicken legs": q("photo-1598103442097-8bb7847cc661"),
-    "street corn chicken bowls": q("photo-1603360946369-dc9bb6258143"),
-    "garlic butter steak bites": q("photo-1546833999-b9f581a1996d"),
-
-    // --- Sounds good extras ---
-    "cheesy beef enchilada skillet": q("photo-1618040996339-4c23e6f5b4f2"),
-    "honey garlic pork tenderloin": q("photo-1438137074519-56e9c7e9b4b3"),
-    "chicken fajita rice skillet": q("photo-1546069941-3f0df091-cbda"),
-    "cajun chicken pasta": q("photo-1563379926898-05f4575a58d9"),
-    "loaded beef nachos": q("photo-1513456852971-02fac357825b"),
-    "greek lemon chicken + potatoes": q("photo-1598103442097-8bb7847cc661"),
-    "korean bbq beef bowls": q("photo-1546069941-3f0df091-cbda"),
-    "baked chicken taquitos": q("photo-1565299585323-38d6b0865b47"),
-    "meatball marinara subs": q("photo-1550317138-100006d396d8"),
-    "philly cheesesteak skillet": q("photo-1558030006-450675393462"),
-    "orange glazed chicken + rice": q("photo-1604908177295-5e594d977bc8"),
-    "chicken alfredo penne": q("photo-1473093290393-86196f1d54a7"),
-    "stovetop pork carnitas": q("photo-1555939594-58d7cb561ad1"),
-    "bbq chicken quesadillas": q("photo-1618040996339-4c23e6f5b4f2"),
-    "steak fajitas": q("photo-1558030006-450675393462"),
-    "creamy tuscan chicken": q("photo-1632778149955-e80f8ceca2e6"),
-    "beef and broccoli stir fry": q("photo-1604908176997-125f25cc6f3d"),
-    "chicken guacamole quesadillas": q("photo-1618040996339-4c23e6f5b4f2"),
-    "jalapeno popper chicken": q("photo-1598103442097-8bb7847cc661"),
-    "beef shepherd pie": q("photo-1606751459451-5e8743a2b827"),
-    "beef stroganoff noodles": q("photo-1588013272098-f9f0c3c9e3ba"),
-    "baked chicken cordon bleu": q("photo-1632778149955-e80f8ceca2e6"),
-    "chimichurri steak + fries": q("photo-1588168333986-5078d3ae3976"),
-    "peanut chicken noodles": q("photo-1617093727343-374698b1b08d"),
-    "carnitas burrito bowls": q("photo-1603360946369-dc9bb6258143"),
-    "chicken gyro plates": q("photo-1529006554810-b4abc4568a28"),
-    "beef kofta kebabs": q("photo-1529006554810-b4abc4568a28"),
-    "chicken bacon ranch bake": q("photo-1598103442097-8bb7847cc661"),
-    "lasagna roll ups": q("photo-1574894709920-11b28e7367e3"),
-    "stuffed bell peppers": q("photo-1574488413259-0b8b2c9ee8e4"),
-    "chicken parm sliders": q("photo-1632778149955-e80f8ceca2e6"),
-    "baked beef chimichangas": q("photo-1618040996339-4c23e6f5b4f2"),
-    "mongolian beef + rice": q("photo-1604908176997-125f25cc6f3d"),
-    "chicken tetrazzini": q("photo-1626847037657-e422d6b97595"),
-    "pork fried rice": q("photo-1512058564366-03c941334870"),
-    "blackened chicken tacos": q("photo-1565299585323-38d6b0865b47"),
-    "beef burrito bowls": q("photo-1603360946369-dc9bb6258143"),
-    "chicken marsala cream": q("photo-1632778149955-e80f8ceca2e6"),
-    "penne vodka chicken": q("photo-1563379926898-05f4575a48d8"),
-    "oven chicken tenders + fries": q("photo-1598103442097-8bb7847cc661"),
-    "beef tamale casserole": q("photo-1606751459451-5e8743a2b827"),
-    "shawarma chicken rice": q("photo-1529006554810-b4abc4568a28"),
-    "al pastor pork tacos": q("photo-1565299585323-38d6b0865b47"),
-    "baked garlic parmesan wings": q("photo-1608038794225-5796e23d36f7"),
-    "beef empanada skillet pie": q("photo-1606751459451-5e8743a2b827"),
-    "cheese manicotti": q("photo-1574894709920-11b28e7367e3"),
-    "steak quesadillas": q("photo-1618040996339-4c23e6f5b4f2"),
-    "ground beef bulgogi bowls": q("photo-1546069941-3f0df091-cbda"),
-    "chicken fried rice": q("photo-1512058564366-03c941334870"),
-    "smoked sausage pepper pasta": q("photo-1551183053-b91059cb9382"),
-
-    // --- Rich shit ---
-    "steak au poivre + pomme puree": q("photo-1558030006-450675393462"),
-    "duck breast cherry gastrique": q("photo-1529692236671-f1f6cf9683ba"),
-    "beef tenderloin bearnaise": q("photo-1558030006-450675393462"),
-    "herb crust rack of lamb": q("photo-1515666677827-999dd852ba76"),
-    "red wine braised short ribs": q("photo-1544025162-d76694265947"),
-    "chicken supreme beurre blanc": q("photo-1598103442097-8bb7847cc661"),
-    "simplified beef wellington": q("photo-1606751459451-5e8743a2b827"),
-    "ribeye cap chimichurri butter": q("photo-1588168333986-5078d3ae3976"),
-    "crispy duck leg with orange jus": q("photo-1569718212165-3a8278d5f624"),
-    "lamb loin mint gremolata": q("photo-1529042410759-befb1204b468"),
-    "truffle butter filet": q("photo-1558030006-450675393462"),
-    "pork tenderloin apple gastrique": q("photo-1438137074519-56e9c7e9b4b3"),
+    "sticky soy-ginger beef + rice": p(1640777),
+    "butter chicken + rice": p(2474661),
+    "carne asada tacos + lime rice": p(7613558),
+    "cheesy italian chicken + wedges": p(1095550),
+    "chicken chow mein": p(3023476),
+    "one-pot cheeseburger pasta": p(674574),
+    "baked ziti + garlic bread": p(1279330),
+    "creamy pesto chicken pasta": p(6642387),
+    "teriyaki beef tacos + slaw": p(19453402),
+    "chipotle beef rigatoni": p(958545),
+    "spaghetti meat sauce": p(461198),
+    "mango salsa beef tacos": p(19453402),
+    "skillet chicken parm": p(461198),
+    "chili cheese dogs + tots": p(2673353),
+    "honey-soy chicken rice bowls": p(1640777),
+    "hot honey pepperoni flatbread": p(1126728),
+    "bbq pork chops + mashed potatoes": p(1199957),
+    "ziti w/ ricotta": p(1279330),
+    "buffalo chicken wraps": p(2481177),
+    "thai basil beef + rice": p(769289),
+    "sausage ravioli skillet": p(6642387),
+    "sweet-spicy chicken lo mein": p(3023476),
+    "sheet pan bbq chicken legs": p(20371531),
+    "street corn chicken bowls": p(1640777),
+    "garlic butter steak bites": p(31224913),
+    "carnitas burrito bowls": p(1640777),
+    "steak fajitas": p(31224913),
+    "beef kofta kebabs": p(1703272),
+    "beef stroganoff noodles": p(1437267),
+    "chicken supreme beurre blanc": p(1893556),
+    "beef shepherd pie": p(3298630),
+    "philly cheesesteak skillet": p(29095939),
+    "greek lemon chicken + potatoes": p(410648),
+    "chicken fajita rice skillet": p(1640777),
+    "cajun chicken pasta": p(958545),
+    "meatball marinara subs": p(1703272),
+    "peanut chicken noodles": p(3023476),
+    "loaded beef nachos": p(39798662),
+    "penne vodka chicken": p(958545),
+    "shawarma chicken rice": p(2338407),
+    "cheese manicotti": p(1279330),
+    "baked beef chimichangas": p(36904807),
+    "chicken fried rice": p(723198),
+    "ribeye cap chimichurri butter": p(39022498),
+    "lamb loin mint gremolata": p(1482803),
+    "chimichurri steak + fries": p(39022498),
+    "duck breast cherry gastrique": p(1379656),
+    "jalapeno popper chicken": p(410648),
+    "chicken tetrazzini": p(1437267),
+    "chicken marsala cream": p(1437267),
+    "chicken parm sliders": p(1703272),
+    "pork tenderloin apple gastrique": p(1199957),
+    "crispy duck leg with orange jus": p(1379656),
+    "blackened chicken tacos": p(19453402),
+    "bbq chicken quesadillas": p(36904807),
+    "beef tamale casserole": p(3298630),
+    "beef tenderloin bearnaise": p(8753745),
+    "baked chicken taquitos": p(19453402),
+    "red wine braised short ribs": p(1435899),
+    "truffle butter filet": p(29095939),
+    "oven chicken tenders + fries": p(20371531),
+    "beef burrito bowls": p(1640777),
+    "honey garlic pork tenderloin": p(1199957),
+    "steak au poivre + pomme puree": p(8753745),
+    "chicken guacamole quesadillas": p(36904807),
+    "baked chicken cordon bleu": p(410648),
+    "orange glazed chicken + rice": p(1095550),
+    "baked garlic parmesan wings": p(24182616),
+    "simplified beef wellington": p(1893556),
+    "pork fried rice": p(723198),
+    "herb crust rack of lamb": p(1482803),
+    "smoked sausage pepper pasta": p(17346203),
+    "korean bbq beef bowls": p(1640777),
+    "stuffed bell peppers": p(1435899),
+    "mongolian beef + rice": p(769289),
+    "creamy tuscan chicken": p(1437267),
+    "beef and broccoli stir fry": p(769289),
+    "al pastor pork tacos": p(19453402),
+    "ground beef bulgogi bowls": p(1640777),
+    "chicken bacon ranch bake": p(410648),
+    "cheesy beef enchilada skillet": p(36904807),
+    "steak quesadillas": p(36904807),
+    "stovetop pork carnitas": p(19453402),
+    "lasagna roll ups": p(1279330),
+    "beef empanada skillet pie": p(3298630),
+    "chicken gyro plates": p(1703272),
+    "chicken alfredo penne": p(1437267),
   };
-
-  PHOTOS._default = q("photo-1414235077428-338989a2e8c0");
+  PHOTOS._default = p(1640777);
   window.MEALBOX_PHOTOS = PHOTOS;
 
   window.mealPhotoUrl = function mealPhotoUrl(key) {
@@ -112,19 +107,13 @@
     return PHOTOS._default;
   };
 
-  const catalog = window.MEALBOX_SEED && window.MEALBOX_SEED.mealCatalog;
-  if (catalog) {
+  const patch = (obj) => {
+    if (!obj) return;
     Object.keys(PHOTOS).forEach((name) => {
       if (name.startsWith("_")) return;
-      if (catalog[name]) catalog[name].image = PHOTOS[name];
+      if (obj[name]) obj[name].image = PHOTOS[name];
     });
-  }
-
-  const rich = window.MEALBOX_RICH;
-  if (rich) {
-    Object.keys(PHOTOS).forEach((name) => {
-      if (name.startsWith("_")) return;
-      if (rich[name]) rich[name].image = PHOTOS[name];
-    });
-  }
+  };
+  patch(window.MEALBOX_SEED && window.MEALBOX_SEED.mealCatalog);
+  patch(window.MEALBOX_RICH);
 })();
