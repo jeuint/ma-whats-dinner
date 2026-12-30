@@ -1,4 +1,4 @@
-const CACHE_NAME = "ma-whats-dinner-v15";
+const CACHE_NAME = "ma-whats-dinner-v16";
 const BASE = new URL("./", self.location);
 
 const ASSET_FILES = [
@@ -16,7 +16,68 @@ const ASSET_FILES = [
   "icons/icon-maskable.svg",
 ];
 
+/** Network-first so installed PWAs pick up header + daily joke updates */
+const NETWORK_FIRST_LEAVES = new Set([
+  "index.html",
+  "styles.css",
+  "app.js",
+  "manifest.webmanifest",
+]);
+
 const ASSETS = ASSET_FILES.map((path) => new URL(path, BASE).href);
+
+function assetLeaf(url) {
+  const basePath = new URL("./", self.location).pathname.replace(/\/$/, "") || "";
+  let path = url.pathname.replace(/\/$/, "") || "/";
+  if (basePath && path.startsWith(basePath)) {
+    path = path.slice(basePath.length) || "/";
+  }
+  const leaf = path.replace(/^\//, "") || "index.html";
+  return leaf;
+}
+
+function sameOrigin(url) {
+  return url.origin === self.location.origin;
+}
+
+function isAppShell(request) {
+  if (request.mode === "navigate") return true;
+  if (!sameOrigin(new URL(request.url))) return false;
+  const leaf = assetLeaf(new URL(request.url));
+  return leaf === "index.html" || request.destination === "document";
+}
+
+function isNetworkFirstAsset(request) {
+  if (!sameOrigin(new URL(request.url))) return false;
+  const leaf = assetLeaf(new URL(request.url));
+  return NETWORK_FIRST_LEAVES.has(leaf);
+}
+
+function networkFirst(request) {
+  return fetch(request)
+    .then((response) => {
+      if (response && response.status === 200 && response.type === "basic") {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+      }
+      return response;
+    })
+    .catch(() => offlineShellFallback(request));
+}
+
+async function offlineShellFallback(request) {
+  const hit = await caches.match(request);
+  if (hit) return hit;
+  const indexUrls = [
+    new URL("index.html", BASE).href,
+    new URL("./index.html", self.location).href,
+  ];
+  for (const href of indexUrls) {
+    const page = await caches.match(href);
+    if (page) return page;
+  }
+  return caches.match(request);
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -34,32 +95,17 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-function isAppShell(request) {
-  if (request.mode === "navigate") return true;
-  const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return false;
-  const path = url.pathname.replace(/\/$/, "") || "/";
-  const basePath = new URL("./", self.location).pathname.replace(/\/$/, "") || "";
-  const leaf = path.slice(basePath.length) || "index.html";
-  return leaf === "index.html" || leaf === "" || request.destination === "document";
-}
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "SKIP_WAITING") self.skipWaiting();
+});
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
+  if (!sameOrigin(new URL(request.url))) return;
 
-  if (isAppShell(request)) {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response && response.status === 200 && response.type === "basic") {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(() => caches.match(request))
-    );
+  if (isAppShell(request) || isNetworkFirstAsset(request)) {
+    event.respondWith(networkFirst(request));
     return;
   }
 

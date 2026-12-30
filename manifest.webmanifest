@@ -1,14 +1,16 @@
 {
+  "id": "./",
   "name": "Ma What's Dinner",
-  "short_name": "Ma Dinner",
-  "description": "Weekly dinners, recipes, and grocery list for your house.",
+  "short_name": "Ma What's Dinner",
+  "description": "Plan weekly dinners, sounds-good recipes, grocery lists, and a fresh dinner joke every day.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
+  "orientation": "any",
   "background_color": "#0b0f14",
   "theme_color": "#c8f542",
   "lang": "en-US",
+  "categories": ["food", "lifestyle", "utilities"],
   "icons": [
     {
       "src": "icons/icon.svg",

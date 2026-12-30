@@ -1167,6 +1167,32 @@
   });
 
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
-    navigator.serviceWorker.register(new URL("sw.js", document.baseURI).href, { scope: new URL("./", document.baseURI).href }).catch(() => {});
+    const swUrl = new URL("sw.js", document.baseURI).href;
+    const scope = new URL("./", document.baseURI).href;
+    let swReloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (swReloaded) return;
+      swReloaded = true;
+      window.location.reload();
+    });
+    navigator.serviceWorker
+      .register(swUrl, { scope, updateViaCache: "none" })
+      .then((reg) => {
+        reg.update().catch(() => {});
+        const activateWaiting = (worker) => {
+          if (worker) worker.postMessage({ type: "SKIP_WAITING" });
+        };
+        activateWaiting(reg.waiting);
+        reg.addEventListener("updatefound", () => {
+          const installing = reg.installing;
+          if (!installing) return;
+          installing.addEventListener("statechange", () => {
+            if (installing.state === "installed" && navigator.serviceWorker.controller) {
+              activateWaiting(installing);
+            }
+          });
+        });
+      })
+      .catch(() => {});
   }
 })();
