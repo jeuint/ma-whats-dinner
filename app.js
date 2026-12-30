@@ -208,6 +208,7 @@
       document.getElementById(`panel-${btn.dataset.tab}`).classList.add("active");
       if (btn.dataset.tab === "week") renderWeekPanel();
       if (btn.dataset.tab === "ideas") renderRecipeBoard();
+      if (btn.dataset.tab === "rich") renderRichPanel();
     });
   });
 
@@ -341,10 +342,57 @@
     });
   }
 
+  function renderRichPanel() {
+    const grid = document.getElementById("rich-grid");
+    if (!grid) return;
+    grid.innerHTML = "";
+    const rich = window.MEALBOX_RICH || {};
+    Object.keys(rich)
+      .sort((a, b) => a.localeCompare(b))
+      .forEach((key) => {
+        const r = rich[key];
+        const title = displayNameForKey(key);
+        const img =
+          r.image || "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&q=80";
+        const liked = getLiked().includes(key);
+        const card = document.createElement("article");
+        card.className = "recipe-pick-card rich-pick-card";
+        card.innerHTML = `
+        <img src="${img}" alt="" loading="lazy" />
+        <div class="pick-body">
+          <span class="rich-cost-badge">~$${r.estCost} groceries</span>
+          <h3>${title}</h3>
+          <p class="rich-vibe">${r.vibe || "Fine dining · home stove"}</p>
+          <p class="pitch">${r.pitch || ""}</p>
+          <p class="meta">${r.mins || 45} min · cap under $250</p>
+          <div class="pick-actions">
+            <button type="button" class="btn-open-recipe">See recipe</button>
+            <button type="button" class="btn-like ${liked ? "liked" : ""}">${liked ? "Saved" : "Sounds good"}</button>
+          </div>
+        </div>`;
+        card.querySelector(".btn-open-recipe").addEventListener("click", () => openRecipeDialog(key, title));
+        card.querySelector(".btn-like").addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleLiked(key);
+          renderRichPanel();
+        });
+        card.addEventListener("click", (e) => {
+          if (e.target.closest("button")) return;
+          openRecipeDialog(key, title);
+        });
+        grid.appendChild(card);
+      });
+  }
+
   function openRecipeDialog(key, title) {
     activeRecipeKey = key;
-    const catalog = window.MEALBOX_SEED.mealCatalog[key] || findCatalog(title);
-    const meta = findRecipeMeta(key);
+    const rich = (window.MEALBOX_RICH || {})[key];
+    const catalog = rich
+      ? { items: rich.items, seasonings: rich.seasonings, image: rich.image }
+      : window.MEALBOX_SEED.mealCatalog[key] || findCatalog(title);
+    const meta = rich
+      ? { pitch: rich.pitch, steps: rich.steps, tags: [] }
+      : findRecipeMeta(key);
     const body = document.getElementById("recipe-dialog-body");
     const steps =
       meta.steps && meta.steps.length
@@ -367,9 +415,13 @@
               : ""
           }<p class="hint">Turn on <strong>Make high protein</strong> in the header to add extras to This week&apos;s list.</p></aside>`
         : "";
+    const richCost = rich
+      ? `<p class="rich-cost-line"><strong>Est. grocery:</strong> ~$${rich.estCost} for 3–4 (under $250 cap) · ${rich.vibe || ""}</p>`
+      : "";
     body.innerHTML = `
       <h2>${title}</h2>
       <p class="pitch">${meta.pitch || ""}</p>
+      ${richCost}
       ${hpBlock}
       <div class="recipe-dialog-cols">
         <div><h4>Get this</h4>${items}</div>

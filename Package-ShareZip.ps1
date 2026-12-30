@@ -8,7 +8,7 @@ if (Test-Path $staging) { Remove-Item $staging -Recurse -Force }
 New-Item -ItemType Directory -Path $staging | Out-Null
 
 $include = @(
-  "index.html", "styles.css", "app.js", "data-seed.js", "recipe-details.js", "recipes-extra.js", "protein-boosts.js",
+  "index.html", "styles.css", "app.js", "data-seed.js", "recipe-details.js", "recipes-extra.js", "rich-dinners.js", "protein-boosts.js",
   "sw.js", "manifest.webmanifest", "README.md", "SEND-TO-A-FRIEND.txt",
   "START MEAL PLANNER.bat", "Start-MealPlanner.bat", "StaticServer.ps1",
   "Open Meal Planner.vbs", "Open-MealPlanner.ps1", "icons"

@@ -19,7 +19,7 @@
     <div>
       <h1>Ma What's Dinner</h1>
       <p class="sub">Plan dinners · ideas bank · shop Albertsons, Costco, Smart &amp; Final</p>
-      <span class="live-badge">v4 — 75+ recipe ideas in Sounds good</span>
+      <span class="live-badge">v5 — Rich shit tab (Michelin vibe, &lt;$250)</span>
     </div>
     <div class="header-actions">
       <label class="hp-toggle">
@@ -35,6 +35,7 @@
     <button type="button" class="tab active" data-tab="week">This week</button>
     <button type="button" class="tab" data-tab="plan">Month plan</button>
     <button type="button" class="tab" data-tab="ideas">Sounds good</button>
+    <button type="button" class="tab tab-rich" data-tab="rich">Rich shit</button>
     <button type="button" class="tab" data-tab="shop">Grocery &amp; prices</button>
     <button type="button" class="tab" data-tab="prices">My price book</button>
   </nav>
@@ -58,6 +59,14 @@
         <button type="button" id="btn-clear-plan" class="ghost">Clear month</button>
       </div>
       <div id="calendar" class="calendar"></div>
+    </section>
+
+    <section id="panel-rich" class="panel">
+      <div class="rich-intro card">
+        <h2>Michelin-star energy, grocery-store money</h2>
+        <p class="hint">Plated dinners inspired by real star kitchens—technique-forward, no caviar gimmicks. <strong>Est. grocery $85–$225</strong> for 3–4 people (hard cap <strong>$250</strong>). Same house rules: no beans, fish, shrimp, mustard, mushrooms, or onion.</p>
+      </div>
+      <div id="rich-grid" class="recipe-grid rich-grid"></div>
     </section>
 
     <section id="panel-ideas" class="panel">
@@ -174,6 +183,7 @@
   <script src="data-seed.js"></script>
   <script src="recipe-details.js"></script>
   <script src="recipes-extra.js"></script>
+  <script src="rich-dinners.js"></script>
   <script src="protein-boosts.js"></script>
   <script src="app.js"></script>
 </body>
