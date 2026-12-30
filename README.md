@@ -1,6 +1,28 @@
 # Ma What's Dinner
 
-Meal planner with **month calendar**, **recipe ideas**, and **Albertsons / Costco / Smart & Final** grocery estimates. Runs on your computer or any static web host.
+Meal planner with **month calendar**, **Sounds good** recipes, **Rich shit** splurge dinners, and **Albertsons / Costco / Smart & Final** grocery estimates.
+
+## Live site (share this link)
+
+**https://jeuint.github.io/ma-whats-dinner/**
+
+---
+
+## Rules for this project (read this first)
+
+**[DOMINIC-RULES.md](./DOMINIC-RULES.md)** — everything Dominic asked for in one place: diet rules, branding, Neon Bento UI, daily joke, photos, PWA, deploy, and **“when I say open, only open the live GitHub Pages URL.”**
+
+Agents and future you should treat that file as the source of truth before changing the app.
+
+| Topic | Where in `DOMINIC-RULES.md` |
+|--------|------------------------------|
+| Open only live URL | Opening the app |
+| Ma What's Dinner branding (no Kitchen OS, no version badge) | Branding & UI |
+| No beans / fish / mustard / mushrooms / onion, flex Fri–Sat | Household & diet |
+| Unique Pexels photos, no local image files | Photos |
+| GitHub Pages = canonical deploy | Deploy & git |
+
+---
 
 ## Send it to someone else
 
@@ -8,6 +30,7 @@ Meal planner with **month calendar**, **recipe ideas**, and **Albertsons / Costc
 2. Email or upload the zip (OneDrive, Google Drive, etc.).
 3. They follow **`SEND-TO-A-FRIEND.txt`** inside the zip.
 4. Optional: **My price book → Download my backup** and send the JSON so they import your plan.
+5. Or send the **live link** above — no zip required.
 
 ## Your copy (local app)
 
@@ -51,7 +74,7 @@ Albertsons, Costco, and Smart & Final **do not offer a free public API** for liv
 
 ## Your rules (already in the seeded plan)
 
-No beans, no fish, no shrimp, no mushrooms, no onion (green onion OK) — adjust ideas anytime.
+Full list: **[DOMINIC-RULES.md](./DOMINIC-RULES.md)**. Short version: no beans, no fish, no shrimp, no mustard, no mushrooms, no onion (green onion OK); ziti ~2×/month; Fri/Sat flex nights.
 
 ## ZIP
 
