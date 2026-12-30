@@ -104,7 +104,7 @@ window.MEALBOX_RECIPES = {
     pitch: "Classic red sauce—simple and always works.",
     tags: ["beef", "pasta", "quick"],
     steps: [
-      "Brown beef with onion and garlic powder; salt and pepper.",
+      "Brown beef with onion powder and garlic powder; salt and pepper.",
       "Pour in marinara; simmer 10 min while spaghetti boils.",
       "Toss together or plate sauce on top. Parmesan if you have it.",
     ],

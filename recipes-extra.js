@@ -25,9 +25,9 @@
       seasonings: "fajita seasoning, cumin, lime juice, salt",
       items: [
         { name: "chicken breast", qty: 1.5, unit: "lb" },
-        { name: "bell peppers", qty: 3, unit: "count" },
+        { name: "bell peppers", qty: 4, unit: "count" },
         { name: "white rice", qty: 2, unit: "cups dry" },
-        { name: "onion", qty: 1, unit: "each" },
+        { name: "lime", qty: 2, unit: "count" },
       ],
     },
     "cajun chicken pasta": {
@@ -92,12 +92,12 @@
     },
     "philly cheesesteak skillet": {
       image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&q=80",
-      seasonings: "salt, pepper, garlic powder",
+      seasonings: "salt, pepper, onion powder",
       items: [
         { name: "sirloin steak", qty: 1.5, unit: "lb" },
-        { name: "bell peppers", qty: 2, unit: "count" },
-        { name: "onion", qty: 1, unit: "each" },
+        { name: "bell peppers", qty: 3, unit: "count" },
         { name: "provolone", qty: 8, unit: "oz" },
+        { name: "garlic powder", qty: 1, unit: "tbsp" },
       ],
     },
     "orange glazed chicken + rice": {
@@ -126,7 +126,7 @@
       items: [
         { name: "pork shoulder", qty: 3, unit: "lb" },
         { name: "tortillas", qty: 12, unit: "count" },
-        { name: "onion", qty: 1, unit: "each" },
+        { name: "cilantro", qty: 1, unit: "bunch" },
         { name: "lime", qty: 3, unit: "count" },
       ],
     },
@@ -145,9 +145,9 @@
       seasonings: "cumin, chili powder, lime, garlic, salt",
       items: [
         { name: "skirt steak", qty: 1.5, unit: "lb" },
-        { name: "bell peppers", qty: 3, unit: "count" },
-        { name: "onion", qty: 1, unit: "each" },
+        { name: "bell peppers", qty: 4, unit: "count" },
         { name: "tortillas", qty: 8, unit: "count" },
+        { name: "lime", qty: 2, unit: "count" },
       ],
     },
     "creamy tuscan chicken": {
@@ -207,7 +207,7 @@
         { name: "sirloin or ground beef", qty: 1.5, unit: "lb" },
         { name: "egg noodles", qty: 12, unit: "oz" },
         { name: "sour cream", qty: 1, unit: "cup" },
-        { name: "mushrooms", qty: 8, unit: "oz" },
+        { name: "bell peppers", qty: 2, unit: "count" },
       ],
     },
     "baked chicken cordon bleu": {
@@ -265,7 +265,7 @@
       seasonings: "cumin, coriander, paprika, garlic, salt",
       items: [
         { name: "ground beef", qty: 1.5, unit: "lb" },
-        { name: "onion", qty: 1, unit: "each" },
+        { name: "bell peppers", qty: 2, unit: "count" },
         { name: "pita bread", qty: 4, unit: "count" },
         { name: "tzatziki", qty: 8, unit: "oz" },
       ],
@@ -336,7 +336,7 @@
       items: [
         { name: "chicken breast", qty: 1.5, unit: "lb" },
         { name: "linguine", qty: 12, unit: "oz" },
-        { name: "mushrooms", qty: 8, unit: "oz" },
+        { name: "bell peppers", qty: 2, unit: "count" },
         { name: "heavy cream", qty: 1, unit: "cup" },
       ],
     },
@@ -370,14 +370,14 @@
         { name: "shredded cheese", qty: 8, unit: "oz" },
       ],
     },
-    "chicken mushroom marsala": {
+    "chicken marsala cream": {
       image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=600&q=80",
       seasonings: "thyme, garlic powder, salt, pepper",
       items: [
         { name: "chicken breast", qty: 1.5, unit: "lb" },
-        { name: "mushrooms", qty: 8, unit: "oz" },
         { name: "marsala wine", qty: 0.5, unit: "cup" },
         { name: "heavy cream", qty: 0.5, unit: "cup" },
+        { name: "bell peppers", qty: 1, unit: "count" },
       ],
     },
     "penne vodka chicken": {
@@ -427,7 +427,7 @@
         { name: "pork shoulder", qty: 2, unit: "lb" },
         { name: "pineapple", qty: 1, unit: "can or fresh" },
         { name: "tortillas", qty: 12, unit: "count" },
-        { name: "onion", qty: 1, unit: "each" },
+        { name: "cilantro", qty: 1, unit: "bunch" },
       ],
     },
     "baked garlic parmesan wings": {
@@ -467,7 +467,7 @@
         { name: "sirloin steak", qty: 1, unit: "lb" },
         { name: "tortillas", qty: 6, unit: "count" },
         { name: "shredded cheese", qty: 12, unit: "oz" },
-        { name: "onion", qty: 1, unit: "each" },
+        { name: "bell peppers", qty: 1, unit: "count" },
       ],
     },
     "ground beef bulgogi bowls": {
@@ -833,7 +833,7 @@
       ],
     },
     "chicken tetrazzini": {
-      pitch: "Creamy mushroom pasta bake.",
+      pitch: "Creamy chicken pasta bake—no mushrooms.",
       tags: ["chicken", "pasta"],
       steps: [
         "Boil pasta in salted water until al dente; reserve 1/2 cup pasta water.",
@@ -872,8 +872,8 @@
         "Finish with lime juice and serve right away.",
       ],
     },
-    "chicken mushroom marsala": {
-      pitch: "Marsala cream over chicken.",
+    "chicken marsala cream": {
+      pitch: "Marsala cream over chicken—no mushrooms.",
       tags: ["chicken"],
       steps: [
         "Heat oven to 400–425°F for bakes, or preheat skillet for searing.",

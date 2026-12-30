@@ -51,7 +51,7 @@ Albertsons, Costco, and Smart & Final **do not offer a free public API** for liv
 
 ## Your rules (already in the seeded plan)
 
-No beans, no fish, no shrimp — adjust ideas anytime.
+No beans, no fish, no shrimp, no mushrooms, no onion (green onion OK) — adjust ideas anytime.
 
 ## ZIP
 
