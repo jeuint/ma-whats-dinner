@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#1a5f4a" />
+  <meta name="theme-color" content="#0b0f14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Ma Dinner" />
@@ -17,9 +17,9 @@
 <body>
   <header class="top">
     <div>
-      <h1>Ma What's Dinner</h1>
-      <p class="sub">Plan dinners · ideas bank · shop Albertsons, Costco, Smart &amp; Final</p>
-      <span class="live-badge">v9 — better mobile spacing</span>
+      <h1>Kitchen <em>OS</em></h1>
+      <p class="sub">Ma What's Dinner — week board · sounds good · grocery · El Cajon stores</p>
+      <span class="live-badge">v11 — neon bento</span>
     </div>
     <div class="header-actions">
       <label class="hp-toggle">
@@ -31,7 +31,7 @@
     </div>
   </header>
 
-  <nav class="tabs" role="tablist">
+  <nav class="tabs bento-tabs" role="tablist">
     <button type="button" class="tab active" data-tab="week">This week</button>
     <button type="button" class="tab" data-tab="plan">Month plan</button>
     <button type="button" class="tab" data-tab="ideas">Sounds good</button>
@@ -42,34 +42,58 @@
 
   <main>
     <section id="panel-week" class="panel active">
-      <div class="toolbar week-toolbar">
+      <div class="toolbar week-toolbar bento-bar">
         <label>Week starting <input type="date" id="week-start" /></label>
         <button type="button" id="btn-refresh-week" class="secondary">Refresh</button>
       </div>
-      <p class="hint">Friday &amp; Saturday are <strong>flex nights</strong> — no planned dinner. Pictures are sample photos for the dish style.</p>
-      <div class="week-layout">
-        <div id="week-shopping" class="week-shopping card"></div>
-        <div id="week-days" class="week-days"></div>
+      <p class="hint bento-hint">Fri/Sat <strong>flex</strong> · tap a day in month plan to edit · photos are dish-style samples</p>
+      <div class="bento">
+        <section class="tile tile-week accent">
+          <h2 class="tile-heading">This week</h2>
+          <div id="week-days-mini" class="days-mini"></div>
+          <div id="week-days" class="week-days"></div>
+        </section>
+        <section class="tile tile-photo" id="week-hero" aria-label="Tonight highlight">
+          <div class="cover" id="week-hero-cover"></div>
+          <div class="overlay"></div>
+          <p class="caption" id="week-hero-caption">Tonight</p>
+        </section>
+        <div id="week-shopping" class="tile tile-grocery week-shopping"></div>
+        <button type="button" class="tile tile-rich bento-jump" data-tab="rich">
+          <h2 class="tile-heading">Rich shit</h2>
+          <p class="rich-title" id="rich-teaser-title">Michelin energy</p>
+          <p class="rich-teaser-sub">Open the gallery · under $250</p>
+        </button>
+        <button type="button" class="tile tile-month bento-jump" data-tab="plan">
+          <h2 class="tile-heading">Month plan</h2>
+          <div class="month-grid" id="month-teaser-grid" aria-hidden="true"></div>
+        </button>
+        <section class="tile tile-stats" id="bento-stats"></section>
       </div>
     </section>
 
     <section id="panel-plan" class="panel">
+      <div class="panel-sheet tile">
       <div class="toolbar">
         <button type="button" id="btn-load-jan">Load January 2027 plan</button>
         <button type="button" id="btn-clear-plan" class="ghost">Clear month</button>
       </div>
       <div id="calendar" class="calendar"></div>
+      </div>
     </section>
 
     <section id="panel-rich" class="panel">
+      <div class="panel-sheet tile">
       <div class="rich-intro card">
         <h2>Michelin-star energy, grocery-store money</h2>
         <p class="hint">Plated dinners inspired by real star kitchens—technique-forward, no caviar gimmicks. <strong>Est. grocery $85–$225</strong> for 3–4 people (hard cap <strong>$250</strong>). Same house rules: no beans, fish, shrimp, mustard, mushrooms, or onion.</p>
       </div>
       <div id="rich-grid" class="recipe-grid rich-grid"></div>
+      </div>
     </section>
 
     <section id="panel-ideas" class="panel">
+      <div class="panel-sheet tile">
       <div class="ideas-intro card">
         <h2>Pick what sounds good</h2>
         <p class="hint">We wrote the recipe—you just tap <strong>Sounds good</strong> or open a card for the full steps. No beans · no fish · no mustard · no mushrooms · no onion (green onion OK).</p>
@@ -89,9 +113,11 @@
       </div>
       <div id="liked-recipes" class="liked-strip card" hidden></div>
       <div id="recipe-grid" class="recipe-grid"></div>
+      </div>
     </section>
 
     <section id="panel-shop" class="panel">
+      <div class="panel-sheet tile">
       <div class="toolbar">
         <label>Week starting <input type="date" id="shop-week" /></label>
         <button type="button" id="btn-build-list">Build list from plan</button>
@@ -105,9 +131,11 @@
       </div>
       <div id="shop-summary" class="shop-summary"></div>
       <ul id="shop-list" class="shop-list"></ul>
+      </div>
     </section>
 
     <section id="panel-prices" class="panel">
+      <div class="panel-sheet tile">
       <form id="price-form" class="card form-grid">
         <h2>Price book entry</h2>
         <label>Item <input type="list" id="price-item" list="ingredient-suggestions" required /></label>
@@ -143,6 +171,7 @@
           <button type="button" id="btn-import-backup" class="secondary">Import backup</button>
           <input type="file" id="import-backup-file" accept="application/json,.json" hidden />
         </div>
+      </div>
       </div>
     </section>
   </main>

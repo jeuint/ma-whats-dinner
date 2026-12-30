@@ -209,16 +209,33 @@
   }
 
   // --- Tabs ---
-  document.querySelectorAll(".tab").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
-      document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
-      btn.classList.add("active");
-      document.getElementById(`panel-${btn.dataset.tab}`).classList.add("active");
-      if (btn.dataset.tab === "week") renderWeekPanel();
-      if (btn.dataset.tab === "ideas") renderRecipeBoard();
-      if (btn.dataset.tab === "rich") renderRichPanel();
+  function activateTab(tabId) {
+    document.querySelectorAll(".tab").forEach((b) => {
+      b.classList.toggle("active", b.dataset.tab === tabId);
     });
+    document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+    const panel = document.getElementById(`panel-${tabId}`);
+    if (panel) panel.classList.add("active");
+    if (tabId === "week") renderWeekPanel();
+    if (tabId === "ideas") renderRecipeBoard();
+    if (tabId === "rich") renderRichPanel();
+    if (tabId === "shop") document.getElementById("shop-week").value = document.getElementById("week-start").value;
+  }
+
+  document.querySelectorAll(".tab").forEach((btn) => {
+    btn.addEventListener("click", () => activateTab(btn.dataset.tab));
+  });
+
+  document.querySelectorAll(".bento-jump").forEach((btn) => {
+    btn.addEventListener("click", () => activateTab(btn.dataset.tab));
+  });
+
+  document.body.addEventListener("click", (e) => {
+    const jump = e.target.closest(".bento-jump-inline");
+    if (jump?.dataset.tab) {
+      e.preventDefault();
+      activateTab(jump.dataset.tab);
+    }
   });
 
   function findRecipeMeta(mealKey) {
@@ -481,6 +498,35 @@
     return days;
   }
 
+  function sameCalendarDay(a, b) {
+    return (
+      a.getFullYear() === b.getFullYear() &&
+      a.getMonth() === b.getMonth() &&
+      a.getDate() === b.getDate()
+    );
+  }
+
+  function abbrevMeal(meal, flex) {
+    if (flex) return "Flex";
+    if (!meal) return "—";
+    const first = meal.trim().split(/\s+/)[0] || "";
+    return first.length <= 5 ? first : first.slice(0, 5);
+  }
+
+  function renderMonthTeaser(weekStart) {
+    const grid = document.getElementById("month-teaser-grid");
+    if (!grid) return;
+    let activeWeek = 1;
+    if (weekStart.getMonth() === PLAN_MONTH && weekStart.getFullYear() === PLAN_YEAR) {
+      activeWeek = Math.min(5, Math.floor((weekStart.getDate() - 1) / 7) + 1);
+    }
+    let html = "";
+    for (let i = 1; i <= 5; i++) {
+      html += `<i class="${i === activeWeek ? "on" : ""}">W${i}</i>`;
+    }
+    grid.innerHTML = html;
+  }
+
   function renderWeekPanel() {
     const startVal = document.getElementById("week-start").value;
     const start = startVal ? new Date(startVal + "T12:00:00") : new Date(PLAN_YEAR, PLAN_MONTH, 3);
@@ -488,19 +534,79 @@
     const plannedMeals = days.filter((d) => d.meal).map((d) => d.meal);
     const aggregated = aggregateWeekItems(plannedMeals);
     const flexLabel = window.MEALBOX_SEED.flexLabel || "Flex night";
+    const today = new Date();
+    today.setHours(12, 0, 0, 0);
+
+    const miniEl = document.getElementById("week-days-mini");
+    if (miniEl) {
+      miniEl.innerHTML = "";
+      days.forEach((day) => {
+        const el = document.createElement("div");
+        const dowShort = (day.dow || "").slice(0, 3).toUpperCase();
+        const isToday = day.date && sameCalendarDay(day.date, today);
+        el.className =
+          "mini-day" + (day.flex ? " flex" : "") + (isToday ? " hot" : "");
+        el.innerHTML = `<b>${dowShort}</b>${abbrevMeal(day.meal, day.flex)}`;
+        miniEl.appendChild(el);
+      });
+    }
+
+    const heroCover = document.getElementById("week-hero-cover");
+    const heroCaption = document.getElementById("week-hero-caption");
+    if (heroCover && heroCaption) {
+      let heroDay =
+        days.find((d) => d.date && sameCalendarDay(d.date, today) && !d.flex && d.meal) ||
+        days.find((d) => !d.flex && d.meal) ||
+        days[0];
+      if (!heroDay) heroDay = days[0];
+      const catalog = heroDay.meal ? findCatalog(heroDay.meal) : null;
+      const imgSrc = heroDay.meal ? mealImage(heroDay.meal, catalog) : DEFAULT_MEAL_IMG;
+      heroCover.style.backgroundImage = `url("${imgSrc}")`;
+      if (heroDay.flex) {
+        heroCaption.textContent = `${heroDay.dow}: flex night`;
+      } else if (heroDay.meal) {
+        const tonight = heroDay.date && sameCalendarDay(heroDay.date, today);
+        heroCaption.textContent = `${tonight ? "Tonight" : heroDay.dow}: ${heroDay.meal}`;
+      } else {
+        heroCaption.textContent = "Pick dinners in month plan";
+      }
+    }
+
+    const richTeaser = document.getElementById("rich-teaser-title");
+    if (richTeaser) {
+      const richKeys = Object.keys(window.MEALBOX_RICH || {});
+      const pick = richKeys[0];
+      richTeaser.textContent = pick ? `${displayNameForKey(pick)} · tap` : "Open the gallery";
+    }
+
+    renderMonthTeaser(start);
+
+    const statsEl = document.getElementById("bento-stats");
+    if (statsEl) {
+      const richCount = Object.keys(window.MEALBOX_RICH || {}).length;
+      const nights = days.filter((d) => !d.flex && d.meal).length;
+      statsEl.innerHTML = `
+        <div class="stat"><strong>${listRecipeKeys().length}</strong><span>Sounds good</span></div>
+        <div class="stat"><strong>${richCount}</strong><span>Rich dinners</span></div>
+        <div class="stat"><strong>${nights}</strong><span>Planned nights</span></div>
+        <div class="stat"><strong>${getLiked().length}</strong><span>Saved yes</span></div>`;
+    }
 
     const shopEl = document.getElementById("week-shopping");
-    let shopHtml = "<h2>This week at the store</h2>";
-    shopHtml += `<p class="shop-lead">Family of 3–4 · amounts add up across all planned dinners${
-      isHighProtein() ? " · <strong>High protein extras included</strong>" : ""
+    let shopHtml = `<h2 class="tile-heading">Grocery snapshot</h2>`;
+    shopHtml += `<p class="shop-lead">Family of 3–4${
+      isHighProtein() ? " · high protein on" : ""
     }</p><ul>`;
     if (!aggregated.length) {
-      shopHtml += "<li>Pick a January week with planned dinners, or load the January plan.</li>";
+      shopHtml += "<li>Load January plan for a list.</li>";
     } else {
-      aggregated.forEach((line) => {
+      aggregated.slice(0, 5).forEach((line) => {
         const q = formatQty(line.qty);
-        shopHtml += `<li><strong>${q} ${line.unit}</strong> ${line.name}</li>`;
+        shopHtml += `<li><span><strong>${q} ${line.unit}</strong> ${line.name}</span></li>`;
       });
+      if (aggregated.length > 5) {
+        shopHtml += `<li><button type="button" class="ghost bento-jump-inline" data-tab="shop">+${aggregated.length - 5} items · shop tab</button></li>`;
+      }
     }
     shopHtml += "</ul>";
     shopEl.innerHTML = shopHtml;

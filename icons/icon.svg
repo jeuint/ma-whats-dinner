@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Ma What's Dinner">
-  <rect width="512" height="512" rx="96" fill="#1a5f4a"/>
-  <circle cx="256" cy="248" r="140" fill="#0f1419" stroke="#3cb68a" stroke-width="12"/>
-  <path fill="#3cb68a" d="M256 148c-38 0-72 22-88 56h176c-16-34-50-56-88-56zm-95 88c8 52 46 96 95 96s87-44 95-96H161z"/>
+  <rect width="512" height="512" rx="96" fill="#0b0f14"/>
+  <circle cx="256" cy="248" r="140" fill="#141b24" stroke="#c8f542" stroke-width="12"/>
+  <path fill="#c8f542" d="M256 148c-38 0-72 22-88 56h176c-16-34-50-56-88-56zm-95 88c8 52 46 96 95 96s87-44 95-96H161z"/>
   <text x="256" y="420" text-anchor="middle" fill="#e8eef2" font-family="Segoe UI, system-ui, sans-serif" font-size="56" font-weight="700">Ma</text>
 </svg>
