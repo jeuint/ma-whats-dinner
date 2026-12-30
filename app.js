@@ -199,6 +199,15 @@
     return [...document.querySelectorAll(".store-toggle:checked")].map((el) => el.dataset.store);
   }
 
+  const DEFAULT_MEAL_IMG =
+    "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&q=80";
+
+  function mealImage(key, catalogEntry) {
+    const k = (key && catalogKeyForDisplay(key)) || key;
+    if (k && typeof window.mealPhotoUrl === "function") return window.mealPhotoUrl(k);
+    return (catalogEntry && catalogEntry.image) || DEFAULT_MEAL_IMG;
+  }
+
   // --- Tabs ---
   document.querySelectorAll(".tab").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -303,9 +312,7 @@
       if (mood && !mood.split(/\s+/).some((w) => w.length > 2 && hay.includes(w))) return;
 
       const catalog = window.MEALBOX_SEED.mealCatalog[key] || findCatalog(title);
-      const img =
-        (catalog && catalog.image) ||
-        "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&q=80";
+      const img = mealImage(key, catalog);
       const mins =
         (window.MEALBOX_SEED.january2027 || []).find(
           (m) => m.name.toLowerCase() === key || m.name.toLowerCase().includes(key) || key.includes(m.name.toLowerCase())
@@ -352,8 +359,7 @@
       .forEach((key) => {
         const r = rich[key];
         const title = displayNameForKey(key);
-        const img =
-          r.image || "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&q=80";
+        const img = mealImage(key, r);
         const liked = getLiked().includes(key);
         const card = document.createElement("article");
         card.className = "recipe-pick-card rich-pick-card";
@@ -501,14 +507,12 @@
 
     const daysEl = document.getElementById("week-days");
     daysEl.innerHTML = "";
-    const placeholderImg =
-      "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&q=80";
 
     days.forEach((day) => {
       const card = document.createElement("article");
       card.className = "week-day-card" + (day.flex ? " flex-night" : "");
       const catalog = day.meal ? findCatalog(day.meal) : null;
-      const imgSrc = catalog && catalog.image ? catalog.image : placeholderImg;
+      const imgSrc = day.meal ? mealImage(day.meal, catalog) : DEFAULT_MEAL_IMG;
       let detailHtml = "";
       if (!day.flex && catalog) {
         const ingList =
