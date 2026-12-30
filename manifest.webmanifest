@@ -1,0 +1,26 @@
+{
+  "name": "Ma What's Dinner",
+  "short_name": "Ma Dinner",
+  "description": "Weekly dinners, recipes, and grocery list for your house.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f1419",
+  "theme_color": "#1a5f4a",
+  "lang": "en-US",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

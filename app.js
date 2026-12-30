@@ -1,0 +1,905 @@
+(function () {
+  const STORAGE = {
+    plan: "mealbox_plan_2027-01_v3",
+    ideas: "mealbox_ideas",
+    liked: "mealbox_liked_recipes",
+    prices: "mealbox_prices",
+    zip: "mealbox_zip",
+    planVersion: "mealbox_plan_version",
+    highProtein: "mealbox_high_protein",
+  };
+
+  const PLAN_YEAR = 2027;
+  const PLAN_MONTH = 0;
+
+  const STORES = [
+    { id: "albertsons", label: "Albertsons" },
+    { id: "costco", label: "Costco" },
+    { id: "smartfinal", label: "Smart & Final" },
+  ];
+
+  const MEAL_INGREDIENTS = {
+    "sticky soy-ginger beef": ["ground beef", "basmati rice", "soy sauce", "honey", "ginger"],
+    "butter chicken": ["chicken thighs", "butter chicken simmer sauce", "basmati rice"],
+    "carne asada": ["skirt steak", "flour tortillas", "lime", "basmati rice"],
+    "cheesy italian chicken": ["chicken breast", "mozzarella", "marinara sauce", "potatoes"],
+    "chow mein": ["chicken thighs", "stir fry noodles", "soy sauce"],
+    "cheeseburger pasta": ["ground beef", "penne pasta", "cheddar", "tomato"],
+    "baked ziti": ["penne pasta", "ricotta", "mozzarella", "marinara sauce"],
+    "pesto chicken": ["chicken breast", "penne pasta", "pesto"],
+    "teriyaki beef tacos": ["ground beef", "flour tortillas", "teriyaki sauce", "coleslaw mix"],
+    "chicken lo mein": ["chicken thighs", "stir fry noodles", "soy sauce"],
+    "chipotle beef rigatoni": ["ground beef", "penne pasta", "cheddar"],
+    "gyros": ["chicken thighs", "pita", "tzatziki", "potatoes"],
+    "lemon-garlic chicken": ["chicken breast", "basmati rice", "lemon", "garlic"],
+    "buffalo wraps": ["chicken breast", "tortillas", "hot sauce", "ranch"],
+    "garlic butter chicken pasta": ["chicken breast", "penne pasta", "butter", "garlic"],
+    "chili cheese dogs": ["hot dogs", "beanless chili", "cheddar", "tater tots"],
+    "honey-soy chicken": ["chicken thighs", "basmati rice", "soy sauce", "honey"],
+    "spaghetti": ["ground beef", "spaghetti", "marinara sauce"],
+    "mango salsa beef tacos": ["ground beef", "flour tortillas", "mango", "lime"],
+    "chicken parm": ["chicken breast", "penne pasta", "mozzarella", "marinara sauce"],
+    "turkey burgers": ["ground turkey", "buns", "sweet potatoes"],
+    "beef broccoli": ["flank steak", "frozen broccoli", "basmati rice", "soy sauce"],
+    "pepperoni flatbread": ["pizza dough", "pepperoni", "mozzarella", "honey"],
+    "pork chops": ["pork chops", "honey", "potatoes"],
+    "coconut curry chicken": ["chicken thighs", "coconut milk", "curry paste", "basmati rice"],
+    "burrito bowls": ["ground beef", "basmati rice", "cheddar", "salsa", "avocado"],
+    "ziti": ["penne pasta", "ricotta", "mozzarella", "marinara sauce"],
+    "fried rice": ["chicken thighs", "basmati rice", "eggs", "soy sauce"],
+    "shredded beef tacos": ["skirt steak", "flour tortillas", "salsa"],
+    "ravioli": ["ravioli", "italian sausage", "marinara sauce", "peppers"],
+    "thai basil beef": ["ground beef", "basmati rice", "thai basil", "soy sauce"],
+  };
+
+  function loadJson(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function saveJson(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+  }
+
+  function normItem(s) {
+    return s.trim().toLowerCase();
+  }
+
+  function storeSearchUrl(storeId, query, zip) {
+    const q = encodeURIComponent(query);
+    const z = encodeURIComponent(zip || "92021");
+    switch (storeId) {
+      case "albertsons":
+        return `https://www.albertsons.com/shop/search-results.html?q=${q}`;
+      case "costco":
+        return `https://www.costco.com/CatalogSearch?dept=All&keyword=${q}`;
+      case "smartfinal":
+        return `https://www.smartandfinal.com/sm/planning/rsid/130/results?q=${q}`;
+      default:
+        return `https://www.google.com/search?q=${q}+grocery+near+${z}`;
+    }
+  }
+
+  function findCatalog(mealName) {
+    if (!mealName) return null;
+    const lower = mealName.toLowerCase();
+    const cat = window.MEALBOX_SEED.mealCatalog || {};
+    if (cat[lower]) return cat[lower];
+    let best = null;
+    for (const [key, val] of Object.entries(cat)) {
+      if (lower.includes(key) || key.includes(lower)) {
+        if (!best || key.length > best.key.length) best = { key, val };
+      }
+    }
+    return best ? best.val : null;
+  }
+
+  function ingredientsForMealName(name) {
+    const catalog = findCatalog(name);
+    if (catalog && catalog.items) return catalog.items.map((i) => i.name);
+    const lower = name.toLowerCase();
+    for (const [key, list] of Object.entries(MEAL_INGREDIENTS)) {
+      if (lower.includes(key)) return list;
+    }
+    const idea = getIdeas().find((i) => i.name === name);
+    if (idea && idea.ingredients) return idea.ingredients;
+    return [];
+  }
+
+  function isFlexWeekday(year, month, day) {
+    const dow = new Date(year, month, day).getDay();
+    return dow === 5 || dow === 6;
+  }
+
+  function formatQty(n) {
+    if (Number.isInteger(n) || Math.abs(n - Math.round(n)) < 0.05) return String(Math.round(n));
+    return n.toFixed(1).replace(/\.0$/, "");
+  }
+
+  function isHighProtein() {
+    return localStorage.getItem(STORAGE.highProtein) === "1";
+  }
+
+  function setHighProtein(on) {
+    localStorage.setItem(STORAGE.highProtein, on ? "1" : "0");
+    const cb = document.getElementById("high-protein-mode");
+    if (cb) cb.checked = on;
+    renderWeekPanel();
+    renderRecipeBoard();
+  }
+
+  function getProteinBoost(key) {
+    const p = window.MEALBOX_PROTEIN || {};
+    if (p[key]) return p[key];
+    const lower = (key || "").toLowerCase();
+    for (const [k, v] of Object.entries(p)) {
+      if (lower.includes(k) || k.includes(lower)) return v;
+    }
+    return window.MEALBOX_PROTEIN_FALLBACK || null;
+  }
+
+  function aggregateWeekItems(meals) {
+    const map = new Map();
+    const addLine = (line) => {
+      const key = `${normItem(line.name)}|${line.unit}`;
+      const prev = map.get(key) || { name: line.name, unit: line.unit, qty: 0 };
+      prev.qty += line.qty;
+      map.set(key, prev);
+    };
+    meals.forEach((mealName) => {
+      const catalog = findCatalog(mealName);
+      if (!catalog || !catalog.items) return;
+      catalog.items.forEach(addLine);
+      if (isHighProtein()) {
+        const boost = getProteinBoost(catalogKeyForDisplay(mealName));
+        (boost?.extras || []).forEach(addLine);
+      }
+    });
+    return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  function getIdeas() {
+    return loadJson(STORAGE.ideas, window.MEALBOX_SEED.starterIdeas);
+  }
+
+  function setIdeas(list) {
+    saveJson(STORAGE.ideas, list);
+  }
+
+  function getPrices() {
+    return loadJson(STORAGE.prices, []);
+  }
+
+  function setPrices(list) {
+    saveJson(STORAGE.prices, list);
+  }
+
+  function findPrice(item) {
+    const key = normItem(item);
+    return getPrices().find((p) => normItem(p.item) === key);
+  }
+
+  function getPlan() {
+    return loadJson(STORAGE.plan, {});
+  }
+
+  function setPlan(plan) {
+    saveJson(STORAGE.plan, plan);
+  }
+
+  function getZip() {
+    return localStorage.getItem(STORAGE.zip) || "92021";
+  }
+
+  function activeStores() {
+    return [...document.querySelectorAll(".store-toggle:checked")].map((el) => el.dataset.store);
+  }
+
+  // --- Tabs ---
+  document.querySelectorAll(".tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(`panel-${btn.dataset.tab}`).classList.add("active");
+      if (btn.dataset.tab === "week") renderWeekPanel();
+      if (btn.dataset.tab === "ideas") renderRecipeBoard();
+    });
+  });
+
+  function findRecipeMeta(mealKey) {
+    const recipes = window.MEALBOX_RECIPES || {};
+    if (recipes[mealKey]) return recipes[mealKey];
+    const lower = mealKey.toLowerCase();
+    for (const [k, v] of Object.entries(recipes)) {
+      if (lower.includes(k) || k.includes(lower)) return v;
+    }
+    return { pitch: "Family favorite—full grocery list in This week.", tags: [], steps: [] };
+  }
+
+  function displayNameForKey(key) {
+    const fromJan = (window.MEALBOX_SEED.january2027 || []).find(
+      (m) => m.name.toLowerCase() === key || m.name.toLowerCase().includes(key) || key.includes(m.name.toLowerCase())
+    );
+    if (fromJan) return fromJan.name;
+    return key.replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+
+  function catalogKeyForDisplay(name) {
+    const lower = name.toLowerCase();
+    const cat = window.MEALBOX_SEED.mealCatalog || {};
+    if (cat[lower]) return lower;
+    for (const k of Object.keys(cat)) {
+      if (lower.includes(k) || k.includes(lower)) return k;
+    }
+    return lower;
+  }
+
+  function listRecipeKeys() {
+    const keys = new Set([
+      ...Object.keys(window.MEALBOX_SEED.mealCatalog || {}),
+      ...Object.keys(window.MEALBOX_RECIPES || {}),
+    ]);
+    return [...keys].sort((a, b) => displayNameForKey(a).localeCompare(displayNameForKey(b)));
+  }
+
+  function getLiked() {
+    return loadJson(STORAGE.liked, []);
+  }
+
+  function setLiked(list) {
+    saveJson(STORAGE.liked, list);
+  }
+
+  function toggleLiked(key) {
+    const liked = getLiked();
+    const i = liked.indexOf(key);
+    if (i >= 0) liked.splice(i, 1);
+    else liked.push(key);
+    setLiked(liked);
+    renderRecipeBoard();
+    renderLikedStrip();
+  }
+
+  let activeRecipeKey = null;
+  let activeFilterTag = "all";
+
+  function renderLikedStrip() {
+    const el = document.getElementById("liked-recipes");
+    const liked = getLiked();
+    if (!liked.length) {
+      el.hidden = true;
+      return;
+    }
+    el.hidden = false;
+    el.innerHTML =
+      "<h3>Your yes list</h3><p class=\"hint\">Meals you said sound good—swap these onto the month anytime.</p><ul>" +
+      liked.map((k) => `<li>${displayNameForKey(k)}</li>`).join("") +
+      "</ul>";
+  }
+
+  function renderRecipeBoard() {
+    const grid = document.getElementById("recipe-grid");
+    const mood = (document.getElementById("recipe-mood")?.value || "").toLowerCase().trim();
+    grid.innerHTML = "";
+    renderLikedStrip();
+
+    listRecipeKeys().forEach((key) => {
+      const meta = findRecipeMeta(key);
+      const tags = meta.tags || [];
+      const proteinMeta = getProteinBoost(key);
+      if (activeFilterTag === "protein") {
+        const proteinTagged =
+          tags.includes("protein") || (proteinMeta?.tags || []).includes("protein");
+        if (!proteinTagged) return;
+      } else if (activeFilterTag !== "all" && !tags.includes(activeFilterTag)) return;
+      const title = displayNameForKey(key);
+      const hay = (title + " " + key + " " + tags.join(" ") + " " + (meta.pitch || "")).toLowerCase();
+      if (mood && !mood.split(/\s+/).some((w) => w.length > 2 && hay.includes(w))) return;
+
+      const catalog = window.MEALBOX_SEED.mealCatalog[key] || findCatalog(title);
+      const img =
+        (catalog && catalog.image) ||
+        "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&q=80";
+      const mins =
+        (window.MEALBOX_SEED.january2027 || []).find(
+          (m) => m.name.toLowerCase() === key || m.name.toLowerCase().includes(key) || key.includes(m.name.toLowerCase())
+        )?.mins || 25;
+      const liked = getLiked().includes(key);
+
+      const card = document.createElement("article");
+      const hpBadge =
+        isHighProtein() || proteinMeta?.badge === "HP"
+          ? '<span class="hp-badge">High protein</span>'
+          : "";
+      card.className = "recipe-pick-card";
+      card.innerHTML = `
+        <img src="${img}" alt="" loading="lazy" />
+        <div class="pick-body">
+          <h3>${title}</h3>${hpBadge}
+          <p class="pitch">${meta.pitch || ""}</p>
+          <p class="meta">${mins} min · ${tags.slice(0, 3).join(" · ") || "dinner"}</p>
+          <div class="pick-actions">
+            <button type="button" class="btn-open-recipe">See recipe</button>
+            <button type="button" class="btn-like ${liked ? "liked" : ""}">${liked ? "Saved" : "Sounds good"}</button>
+          </div>
+        </div>`;
+      card.querySelector(".btn-open-recipe").addEventListener("click", () => openRecipeDialog(key, title));
+      card.querySelector(".btn-like").addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleLiked(key);
+      });
+      card.addEventListener("click", (e) => {
+        if (e.target.closest("button")) return;
+        openRecipeDialog(key, title);
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  function openRecipeDialog(key, title) {
+    activeRecipeKey = key;
+    const catalog = window.MEALBOX_SEED.mealCatalog[key] || findCatalog(title);
+    const meta = findRecipeMeta(key);
+    const body = document.getElementById("recipe-dialog-body");
+    const steps =
+      meta.steps && meta.steps.length
+        ? "<ol class=\"recipe-steps\">" + meta.steps.map((s) => `<li>${s}</li>`).join("") + "</ol>"
+        : "<p class=\"hint\">Steps coming soon—use ingredients from This week.</p>";
+    const items =
+      catalog && catalog.items
+        ? "<ul class=\"recipe-ing\">" +
+          catalog.items.map((i) => `<li>${formatQty(i.qty)} ${i.unit} ${i.name}</li>`).join("") +
+          "</ul>"
+        : "";
+    const season = catalog && catalog.seasonings ? `<p class=\"recipe-season\"><strong>Seasoning:</strong> ${catalog.seasonings}</p>` : "";
+    const boost = getProteinBoost(key);
+    const hpBlock = boost
+        ? `<aside class="hp-box"><h4>Make high protein</h4><p>${boost.note}</p>${
+            boost.extras && boost.extras.length
+              ? "<ul class=\"recipe-ing\">" +
+                boost.extras.map((i) => `<li>+ ${formatQty(i.qty)} ${i.unit} ${i.name}</li>`).join("") +
+                "</ul>"
+              : ""
+          }<p class="hint">Turn on <strong>Make high protein</strong> in the header to add extras to This week&apos;s list.</p></aside>`
+        : "";
+    body.innerHTML = `
+      <h2>${title}</h2>
+      <p class="pitch">${meta.pitch || ""}</p>
+      ${hpBlock}
+      <div class="recipe-dialog-cols">
+        <div><h4>Get this</h4>${items}</div>
+        <div><h4>How to make it</h4>${steps}${season}</div>
+      </div>`;
+    const likeBtn = document.getElementById("recipe-like-btn");
+    likeBtn.textContent = getLiked().includes(key) ? "Remove from yes list" : "Sounds good";
+    likeBtn.onclick = () => {
+      toggleLiked(key);
+      likeBtn.textContent = getLiked().includes(key) ? "Remove from yes list" : "Sounds good";
+    };
+    document.getElementById("recipe-dialog").showModal();
+  }
+
+  document.querySelectorAll("#recipe-chips .chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      document.querySelectorAll("#recipe-chips .chip").forEach((c) => c.classList.remove("active"));
+      chip.classList.add("active");
+      activeFilterTag = chip.dataset.tag;
+      renderRecipeBoard();
+    });
+  });
+
+  document.getElementById("recipe-mood")?.addEventListener("input", () => renderRecipeBoard());
+
+  // --- This week (readable view) ---
+  function weekMealsFromStart(startDate) {
+    const plan = getPlan();
+    const days = [];
+    const start = new Date(startDate);
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(start);
+      d.setDate(start.getDate() + i);
+      const inPlan =
+        d.getFullYear() === PLAN_YEAR && d.getMonth() === PLAN_MONTH;
+      const dayNum = d.getDate();
+      const dow = d.toLocaleDateString("en-US", { weekday: "long" });
+      const flex = inPlan && isFlexWeekday(PLAN_YEAR, PLAN_MONTH, dayNum);
+      const meal = inPlan && !flex ? plan[String(dayNum)] || "" : "";
+      days.push({
+        date: d,
+        dayNum,
+        dow,
+        flex: inPlan && flex,
+        meal,
+        label: inPlan
+          ? `Jan ${dayNum}`
+          : d.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+      });
+    }
+    return days;
+  }
+
+  function renderWeekPanel() {
+    const startVal = document.getElementById("week-start").value;
+    const start = startVal ? new Date(startVal + "T12:00:00") : new Date(PLAN_YEAR, PLAN_MONTH, 3);
+    const days = weekMealsFromStart(start);
+    const plannedMeals = days.filter((d) => d.meal).map((d) => d.meal);
+    const aggregated = aggregateWeekItems(plannedMeals);
+    const flexLabel = window.MEALBOX_SEED.flexLabel || "Flex night";
+
+    const shopEl = document.getElementById("week-shopping");
+    let shopHtml = "<h2>This week at the store</h2>";
+    shopHtml += `<p class="shop-lead">Family of 3–4 · amounts add up across all planned dinners${
+      isHighProtein() ? " · <strong>High protein extras included</strong>" : ""
+    }</p><ul>`;
+    if (!aggregated.length) {
+      shopHtml += "<li>Pick a January week with planned dinners, or load the January plan.</li>";
+    } else {
+      aggregated.forEach((line) => {
+        const q = formatQty(line.qty);
+        shopHtml += `<li><strong>${q} ${line.unit}</strong> ${line.name}</li>`;
+      });
+    }
+    shopHtml += "</ul>";
+    shopEl.innerHTML = shopHtml;
+
+    const daysEl = document.getElementById("week-days");
+    daysEl.innerHTML = "";
+    const placeholderImg =
+      "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&q=80";
+
+    days.forEach((day) => {
+      const card = document.createElement("article");
+      card.className = "week-day-card" + (day.flex ? " flex-night" : "");
+      const catalog = day.meal ? findCatalog(day.meal) : null;
+      const imgSrc = catalog && catalog.image ? catalog.image : placeholderImg;
+      let detailHtml = "";
+      if (!day.flex && catalog) {
+        const ingList =
+          catalog.items &&
+          "<ul class=\"ing-list\">" +
+            catalog.items.map((i) => `<li>${formatQty(i.qty)} ${i.unit} ${i.name}</li>`).join("") +
+            "</ul>";
+        const seasonText =
+          catalog.seasonings ||
+          "salt, black pepper, garlic powder (check your pantry)";
+        const boost = getProteinBoost(catalogKeyForDisplay(day.meal));
+        const hpNote =
+          isHighProtein() && boost
+            ? `<aside class="hp-inline"><span class="season-label">High protein</span><p>${boost.note}</p></aside>`
+            : "";
+        const seasonBlock = `<aside class="seasonings"><span class="season-label">Seasoning</span><p>${seasonText}</p>${hpNote}</aside>`;
+        detailHtml = `<div class="meal-detail-row">${ingList || ""}${seasonBlock}</div>`;
+      }
+      const title = day.flex ? "Flex night" : day.meal || "Nothing planned";
+      card.innerHTML = `
+        <img src="${imgSrc}" alt="" loading="lazy" />
+        <div class="body">
+          <div class="dow">${day.dow} · ${day.label}</div>
+          <h3>${title}</h3>
+          ${day.flex ? `<p class="hint">${flexLabel}</p>` : detailHtml}
+        </div>`;
+      daysEl.appendChild(card);
+    });
+  }
+
+  document.getElementById("btn-refresh-week").addEventListener("click", renderWeekPanel);
+  document.getElementById("week-start").addEventListener("change", () => {
+    renderWeekPanel();
+    const v = document.getElementById("week-start").value;
+    if (v) document.getElementById("shop-week").value = v;
+  });
+
+  // --- Calendar ---
+  const calendarEl = document.getElementById("calendar");
+  let editingDay = null;
+  const dayDialog = document.getElementById("day-dialog");
+  const daySelect = document.getElementById("day-meal-select");
+  const dayCustom = document.getElementById("day-meal-custom");
+
+  function renderCalendar() {
+    const plan = getPlan();
+    const year = PLAN_YEAR;
+    const month = PLAN_MONTH;
+    const daysInMonth = 31;
+    const flexLabel = "Flex night";
+    calendarEl.innerHTML = "";
+    for (let d = 1; d <= daysInMonth; d++) {
+      const date = new Date(year, month, d);
+      const dow = date.toLocaleDateString("en-US", { weekday: "short" });
+      const flex = isFlexWeekday(year, month, d);
+      const meal = flex ? "" : plan[String(d)] || "";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "day-cell" + (flex ? " flex-day" : meal ? "" : " empty");
+      const label = flex ? flexLabel : meal || "Tap to plan";
+      btn.innerHTML = `<div class="date">Jan ${d} · ${dow}</div><div class="meal">${label}</div>`;
+      btn.addEventListener("click", () => {
+        if (flex) return;
+        openDay(d, plan[String(d)] || "");
+      });
+      calendarEl.appendChild(btn);
+    }
+  }
+
+  function fillMealSelect() {
+    const liked = getLiked().map(displayNameForKey);
+    const seeds = window.MEALBOX_SEED.january2027.map((m) => m.name);
+    const names = [...new Set([...liked, ...seeds])].sort();
+    daySelect.innerHTML = '<option value="">— pick idea —</option>';
+    names.forEach((n) => {
+      const opt = document.createElement("option");
+      opt.value = n;
+      opt.textContent = n;
+      daySelect.appendChild(opt);
+    });
+  }
+
+  function openDay(day, current) {
+    editingDay = day;
+    document.getElementById("day-dialog-title").textContent = `Jan ${day}, 2027`;
+    fillMealSelect();
+    daySelect.value = current && [...daySelect.options].some((o) => o.value === current) ? current : "";
+    dayCustom.value = current && !daySelect.value ? current : "";
+    if (typeof dayDialog.showModal === "function") {
+      dayDialog.showModal();
+    } else {
+      const pick = prompt(`Jan ${day} dinner:\n(leave blank to clear)`, current || "");
+      if (pick === null) return;
+      const plan = getPlan();
+      if (pick.trim()) plan[String(day)] = pick.trim();
+      else delete plan[String(day)];
+      setPlan(plan);
+      renderCalendar();
+    }
+  }
+
+  document.getElementById("day-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = dayCustom.value.trim() || daySelect.value;
+    const plan = getPlan();
+    if (name) plan[String(editingDay)] = name;
+    else delete plan[String(editingDay)];
+    setPlan(plan);
+    renderCalendar();
+    dayDialog.close();
+  });
+
+  document.getElementById("day-clear").addEventListener("click", () => {
+    const plan = getPlan();
+    delete plan[String(editingDay)];
+    setPlan(plan);
+    renderCalendar();
+    dayDialog.close();
+  });
+
+  document.getElementById("btn-load-jan").addEventListener("click", () => {
+    const plan = {};
+    window.MEALBOX_SEED.january2027.forEach((m) => {
+      plan[String(m.day)] = m.name;
+    });
+    setPlan(plan);
+    localStorage.setItem(STORAGE.planVersion, String(window.MEALBOX_SEED.planVersion || 3));
+    renderCalendar();
+    renderRecipeBoard();
+    renderWeekPanel();
+  });
+
+  document.getElementById("btn-clear-plan").addEventListener("click", () => {
+    if (confirm("Clear all meals for January?")) {
+      setPlan({});
+      renderCalendar();
+    }
+  });
+
+  function showEstimate(title, ingredients) {
+    const zip = getZip();
+    const body = document.getElementById("estimate-body");
+    document.getElementById("estimate-title").textContent = title;
+    if (!ingredients.length) ingredients = ingredientsForMealName(title);
+    const rows = [];
+    let totals = { albertsons: 0, costco: 0, smartfinal: 0 };
+    const missing = [];
+    ingredients.forEach((item) => {
+      const p = findPrice(item);
+      if (!p) {
+        missing.push(item);
+        return;
+      }
+      STORES.forEach((s) => {
+        const val = p[s.id];
+        if (typeof val === "number") totals[s.id] += val;
+      });
+    });
+    let html = "<dl>";
+    STORES.forEach((s) => {
+      html += `<dt>${s.label} est.</dt><dd>$${totals[s.id].toFixed(2)}</dd>`;
+    });
+    html += "</dl>";
+    if (missing.length) {
+      html += `<p class="hint">No price book entry: ${missing.join(", ")}</p><p>`;
+      missing.forEach((item) => {
+        html += `<a href="${storeSearchUrl("albertsons", item, zip)}" target="_blank" rel="noopener">${item} @ Albertsons</a><br/>`;
+      });
+      html += "</p>";
+    }
+    body.innerHTML = html;
+    document.getElementById("estimate-dialog").showModal();
+  }
+
+  // --- Price book ---
+  function renderPriceTable() {
+    const tbody = document.querySelector("#price-table tbody");
+    tbody.innerHTML = "";
+    getPrices()
+      .sort((a, b) => a.item.localeCompare(b.item))
+      .forEach((p, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${p.item}</td>
+          <td>${p.unit || ""}</td>
+          <td>${fmt(p.albertsons)}</td>
+          <td>${fmt(p.costco)}</td>
+          <td>${fmt(p.smartfinal)}</td>
+          <td><button type="button" data-idx="${idx}">Del</button></td>`;
+        tr.querySelector("button").addEventListener("click", () => {
+          const list = getPrices();
+          list.splice(idx, 1);
+          setPrices(list);
+          renderPriceTable();
+          refreshDatalist();
+        });
+        tbody.appendChild(tr);
+      });
+  }
+
+  function fmt(n) {
+    return typeof n === "number" && !Number.isNaN(n) ? `$${n.toFixed(2)}` : "—";
+  }
+
+  function refreshDatalist() {
+    const dl = document.getElementById("ingredient-suggestions");
+    dl.innerHTML = "";
+    getPrices().forEach((p) => {
+      const opt = document.createElement("option");
+      opt.value = p.item;
+      dl.appendChild(opt);
+    });
+  }
+
+  document.getElementById("price-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const entry = {
+      item: normItem(document.getElementById("price-item").value),
+      unit: document.getElementById("price-unit").value.trim(),
+      albertsons: numOrUndef(document.getElementById("price-albertsons").value),
+      costco: numOrUndef(document.getElementById("price-costco").value),
+      smartfinal: numOrUndef(document.getElementById("price-smartfinal").value),
+      updated: document.getElementById("price-date").value,
+    };
+    const list = getPrices().filter((p) => normItem(p.item) !== entry.item);
+    list.push(entry);
+    setPrices(list);
+    e.target.reset();
+    renderPriceTable();
+    refreshDatalist();
+  });
+
+  function numOrUndef(v) {
+    const n = parseFloat(v);
+    return Number.isFinite(n) ? n : undefined;
+  }
+
+  document.getElementById("btn-seed-prices").addEventListener("click", () => {
+    if (!confirm("Load starter SD-area estimates? This won't delete items you already saved.")) return;
+    const existing = getPrices();
+    const byItem = new Map(existing.map((p) => [normItem(p.item), p]));
+    window.MEALBOX_SEED.starterPrices.forEach((p) => {
+      const key = normItem(p.item);
+      if (!byItem.has(key)) byItem.set(key, { ...p, item: key });
+    });
+    setPrices([...byItem.values()]);
+    renderPriceTable();
+    refreshDatalist();
+  });
+
+  // --- Shopping list ---
+  function mealsForWeek(startDate) {
+    const plan = getPlan();
+    const out = [];
+    const start = new Date(startDate);
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(start);
+      d.setDate(start.getDate() + i);
+      if (d.getMonth() === 0 && d.getFullYear() === 2027) {
+        const meal = plan[String(d.getDate())];
+        if (meal) out.push(meal);
+      }
+    }
+    return out;
+  }
+
+  document.getElementById("btn-build-list").addEventListener("click", () => {
+    const weekVal = document.getElementById("shop-week").value;
+    const start = weekVal ? new Date(weekVal + "T12:00:00") : new Date(2027, 0, 5);
+    const meals = mealsForWeek(start);
+    const counts = new Map();
+    meals.forEach((meal) => {
+      ingredientsForMealName(meal).forEach((ing) => {
+        const k = normItem(ing);
+        counts.set(k, (counts.get(k) || 0) + 1);
+      });
+    });
+    const stores = activeStores();
+    const zip = getZip();
+    const totals = {};
+    stores.forEach((s) => {
+      totals[s] = 0;
+    });
+    let missingCount = 0;
+    const listEl = document.getElementById("shop-list");
+    listEl.innerHTML = "";
+    [...counts.keys()].sort().forEach((item) => {
+      const p = findPrice(item);
+      const li = document.createElement("li");
+      const left = document.createElement("span");
+      left.textContent = `${item} ×${counts.get(item)}`;
+      li.appendChild(left);
+      stores.forEach((sid) => {
+        const span = document.createElement("span");
+        if (p && typeof p[sid] === "number") {
+          const line = p[sid] * counts.get(item);
+          totals[sid] += line;
+          span.textContent = `$${line.toFixed(2)}`;
+        } else {
+          span.textContent = "—";
+          missingCount++;
+          if (!p) {
+            const a = document.createElement("a");
+            a.href = storeSearchUrl(sid, item, zip);
+            a.target = "_blank";
+            a.rel = "noopener";
+            a.textContent = `Find @ ${sid}`;
+            span.appendChild(document.createTextNode(" "));
+            span.appendChild(a);
+          }
+        }
+        li.appendChild(span);
+      });
+      listEl.appendChild(li);
+    });
+    const summary = document.getElementById("shop-summary");
+    summary.innerHTML = "";
+    stores.forEach((sid) => {
+      const card = document.createElement("div");
+      card.className = "summary-card" + (missingCount ? " missing" : "");
+      const label = STORES.find((s) => s.id === sid).label;
+      card.innerHTML = `<div>${label} week est.</div><div class="total">$${totals[sid].toFixed(2)}</div>`;
+      summary.appendChild(card);
+    });
+    if (!meals.length) {
+      listEl.innerHTML = "<li>Load January plan or set meals on the calendar first.</li>";
+    }
+  });
+
+  document.getElementById("zip").addEventListener("change", (e) => {
+    localStorage.setItem(STORAGE.zip, e.target.value.trim());
+  });
+
+  const hpCheck = document.getElementById("high-protein-mode");
+  if (hpCheck) {
+    hpCheck.checked = isHighProtein();
+    hpCheck.addEventListener("change", () => setHighProtein(hpCheck.checked));
+  }
+
+  document.getElementById("price-date").valueAsDate = new Date();
+
+  function ensurePlanVersion() {
+    const ver = localStorage.getItem(STORAGE.planVersion);
+    const target = String(window.MEALBOX_SEED.planVersion || 3);
+    if (ver !== target) document.getElementById("btn-load-jan").click();
+  }
+
+  // Init
+  document.getElementById("zip").value = getZip();
+  document.getElementById("shop-week").value = "2027-01-03";
+  document.getElementById("week-start").value = "2027-01-03";
+  ensurePlanVersion();
+  if (Object.keys(getPlan()).length === 0) {
+    document.getElementById("btn-load-jan").click();
+  } else {
+    renderCalendar();
+    renderWeekPanel();
+  }
+  renderRecipeBoard();
+  renderPriceTable();
+  refreshDatalist();
+
+  let deferredInstallPrompt = null;
+  const installBtn = document.getElementById("btn-install-pwa");
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (installBtn) installBtn.hidden = false;
+  });
+  installBtn?.addEventListener("click", async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    installBtn.hidden = true;
+  });
+  window.addEventListener("appinstalled", () => {
+    if (installBtn) installBtn.hidden = true;
+  });
+
+  const BACKUP_VERSION = 1;
+
+  function exportBackup() {
+    const data = {};
+    Object.values(STORAGE).forEach((key) => {
+      const v = localStorage.getItem(key);
+      if (v != null) data[key] = v;
+    });
+    const blob = new Blob(
+      [
+        JSON.stringify(
+          {
+            app: "ma-whats-dinner",
+            backupVersion: BACKUP_VERSION,
+            exportedAt: new Date().toISOString(),
+            data,
+          },
+          null,
+          2
+        ),
+      ],
+      { type: "application/json" }
+    );
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `ma-whats-dinner-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function importBackupFile(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const pack = JSON.parse(reader.result);
+        if (pack.app !== "ma-whats-dinner" || !pack.data) {
+          alert("That file doesn't look like a Ma What's Dinner backup.");
+          return;
+        }
+        if (!confirm("Replace this device's meal plan, ideas, and price book with the backup?")) return;
+        Object.values(STORAGE).forEach((key) => localStorage.removeItem(key));
+        Object.entries(pack.data).forEach(([key, value]) => {
+          if (typeof value === "string") localStorage.setItem(key, value);
+        });
+        location.reload();
+      } catch {
+        alert("Could not read that backup file.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  document.getElementById("btn-export-backup")?.addEventListener("click", exportBackup);
+  document.getElementById("btn-import-backup")?.addEventListener("click", () => {
+    document.getElementById("import-backup-file")?.click();
+  });
+  document.getElementById("import-backup-file")?.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (file) importBackupFile(file);
+    e.target.value = "";
+  });
+
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+    navigator.serviceWorker.register(new URL("sw.js", document.baseURI).href, { scope: new URL("./", document.baseURI).href }).catch(() => {});
+  }
+})();

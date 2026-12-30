@@ -1,0 +1,29 @@
+Ma What's Dinner — give this to a friend
+========================================
+
+WHAT TO SEND
+  • The file: Ma-Whats-Dinner-share.zip  (on your Desktop or OneDrive Desktop)
+  • Optional: a "ma-whats-dinner-backup-….json" file from My price book → Download my backup
+    (so they start with your meal plan and prices)
+
+WINDOWS (easiest)
+  1. Unzip the folder anywhere (e.g. Documents\Ma-Whats-Dinner).
+  2. Double-click: START MEAL PLANNER.bat
+  3. Edge/Chrome opens — use the app. Install from the browser menu if you want an app icon.
+  4. If you got a backup JSON: My price book tab → Import backup.
+
+MAC
+  1. Unzip the folder.
+  2. Open Terminal, cd into that folder.
+  3. Run:  python3 -m http.server 8766
+  4. Open:  http://localhost:8766/
+
+IPHONE / ANDROID (need a web link)
+  The zip is for computers. To use on a phone, put the same folder on free static hosting:
+  • https://app.netlify.com/drop — drag the unzipped folder onto the page; Netlify gives a link.
+  • Send that link. In Safari (iPhone): Share → Add to Home Screen.
+
+NOTES
+  • Each person’s edits stay on their own device unless they share a backup JSON.
+  • Change the ZIP code in the header for your area.
+  • Store prices are estimates until you fill in My price book.

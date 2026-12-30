@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#1a5f4a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Ma Dinner" />
+  <meta name="description" content="Weekly dinners, recipes, and grocery lists." />
+  <title>Ma What's Dinner</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>Ma What's Dinner</h1>
+      <p class="sub">Plan dinners · ideas bank · shop Albertsons, Costco, Smart &amp; Final</p>
+      <span class="live-badge">v3 — seasoning listed on each meal</span>
+    </div>
+    <div class="header-actions">
+      <label class="hp-toggle">
+        <input type="checkbox" id="high-protein-mode" />
+        Make high protein
+      </label>
+      <button type="button" id="btn-install-pwa" class="secondary install-btn" hidden>Install app</button>
+      <label>ZIP <input type="text" id="zip" value="92021" maxlength="5" /></label>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button type="button" class="tab active" data-tab="week">This week</button>
+    <button type="button" class="tab" data-tab="plan">Month plan</button>
+    <button type="button" class="tab" data-tab="ideas">Sounds good</button>
+    <button type="button" class="tab" data-tab="shop">Grocery &amp; prices</button>
+    <button type="button" class="tab" data-tab="prices">My price book</button>
+  </nav>
+
+  <main>
+    <section id="panel-week" class="panel active">
+      <div class="toolbar week-toolbar">
+        <label>Week starting <input type="date" id="week-start" /></label>
+        <button type="button" id="btn-refresh-week" class="secondary">Refresh</button>
+      </div>
+      <p class="hint">Friday &amp; Saturday are <strong>flex nights</strong> — no planned dinner. Pictures are sample photos for the dish style.</p>
+      <div class="week-layout">
+        <div id="week-shopping" class="week-shopping card"></div>
+        <div id="week-days" class="week-days"></div>
+      </div>
+    </section>
+
+    <section id="panel-plan" class="panel">
+      <div class="toolbar">
+        <button type="button" id="btn-load-jan">Load January 2027 plan</button>
+        <button type="button" id="btn-clear-plan" class="ghost">Clear month</button>
+      </div>
+      <div id="calendar" class="calendar"></div>
+    </section>
+
+    <section id="panel-ideas" class="panel">
+      <div class="ideas-intro card">
+        <h2>Pick what sounds good</h2>
+        <p class="hint">We wrote the recipe—you just tap <strong>Sounds good</strong> or open a card for the full steps. No beans · no fish · no mustard.</p>
+        <label class="mood-label">I'm craving…
+          <input type="text" id="recipe-mood" placeholder="e.g. tacos, pasta, something quick" />
+        </label>
+        <div class="chip-row" id="recipe-chips">
+          <button type="button" class="chip active" data-tag="all">All</button>
+          <button type="button" class="chip" data-tag="quick">Quick</button>
+          <button type="button" class="chip" data-tag="chicken">Chicken</button>
+          <button type="button" class="chip" data-tag="beef">Beef</button>
+          <button type="button" class="chip" data-tag="pasta">Pasta</button>
+          <button type="button" class="chip" data-tag="mexican">Mexican</button>
+          <button type="button" class="chip" data-tag="asian">Asian</button>
+          <button type="button" class="chip" data-tag="protein">High protein</button>
+        </div>
+      </div>
+      <div id="liked-recipes" class="liked-strip card" hidden></div>
+      <div id="recipe-grid" class="recipe-grid"></div>
+    </section>
+
+    <section id="panel-shop" class="panel">
+      <div class="toolbar">
+        <label>Week starting <input type="date" id="shop-week" /></label>
+        <button type="button" id="btn-build-list">Build list from plan</button>
+      </div>
+      <p class="hint">Totals use <strong>your price book</strong>. Tap a store to open search for items missing a price.</p>
+      <div class="store-pick">
+        <span>Compare:</span>
+        <label><input type="checkbox" class="store-toggle" data-store="albertsons" checked /> Albertsons</label>
+        <label><input type="checkbox" class="store-toggle" data-store="costco" checked /> Costco</label>
+        <label><input type="checkbox" class="store-toggle" data-store="smartfinal" checked /> Smart &amp; Final</label>
+      </div>
+      <div id="shop-summary" class="shop-summary"></div>
+      <ul id="shop-list" class="shop-list"></ul>
+    </section>
+
+    <section id="panel-prices" class="panel">
+      <form id="price-form" class="card form-grid">
+        <h2>Price book entry</h2>
+        <label>Item <input type="list" id="price-item" list="ingredient-suggestions" required /></label>
+        <datalist id="ingredient-suggestions"></datalist>
+        <label>Unit <input type="text" id="price-unit" placeholder="lb, each, 32oz bag" value="each" /></label>
+        <label>Albertsons $ <input type="number" id="price-albertsons" step="0.01" min="0" /></label>
+        <label>Costco $ <input type="number" id="price-costco" step="0.01" min="0" /></label>
+        <label>Smart &amp; Final $ <input type="number" id="price-smartfinal" step="0.01" min="0" /></label>
+        <label class="full">Updated <input type="date" id="price-date" /></label>
+        <button type="submit" class="full">Save prices</button>
+      </form>
+      <div class="toolbar">
+        <button type="button" id="btn-seed-prices" class="secondary">Load starter estimates (SD area, edit me)</button>
+      </div>
+      <table class="price-table" id="price-table">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Unit</th>
+            <th>Albertsons</th>
+            <th>Costco</th>
+            <th>Smart &amp; Final</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div class="card share-card">
+        <h2>Share with someone else</h2>
+        <p class="hint">Each device keeps its own data in the browser. <strong>Download my backup</strong> sends a small JSON file you can text or email; the other person uses <strong>Import backup</strong> after opening the app.</p>
+        <div class="toolbar">
+          <button type="button" id="btn-export-backup" class="secondary">Download my backup</button>
+          <button type="button" id="btn-import-backup" class="secondary">Import backup</button>
+          <input type="file" id="import-backup-file" accept="application/json,.json" hidden />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="day-dialog">
+    <form method="dialog" id="day-form">
+      <h3 id="day-dialog-title">Dinner</h3>
+      <label>Meal
+        <select id="day-meal-select"></select>
+      </label>
+      <label>Or custom title <input type="text" id="day-meal-custom" /></label>
+      <menu>
+        <button type="button" id="day-clear" class="ghost">Clear day</button>
+        <button type="submit" value="save">Save</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <dialog id="recipe-dialog" class="recipe-dialog">
+    <form method="dialog" id="recipe-dialog-form">
+      <div id="recipe-dialog-body"></div>
+      <menu>
+        <button type="button" id="recipe-like-btn" class="secondary">Sounds good</button>
+        <button type="submit">Close</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <dialog id="estimate-dialog">
+    <form method="dialog">
+      <h3 id="estimate-title">Price estimate</h3>
+      <div id="estimate-body"></div>
+      <p class="hint">Not live checkout prices — update your book from receipts or weekly ads.</p>
+      <button type="submit">Close</button>
+    </form>
+  </dialog>
+
+  <script src="data-seed.js"></script>
+  <script src="recipe-details.js"></script>
+  <script src="protein-boosts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
