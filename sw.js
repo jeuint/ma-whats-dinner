@@ -1,4 +1,4 @@
-const CACHE_NAME = "ma-whats-dinner-v14";
+const CACHE_NAME = "ma-whats-dinner-v15";
 const BASE = new URL("./", self.location);
 
 const ASSET_FILES = [

@@ -12,17 +12,17 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icons/icon.svg" />
-  <link rel="stylesheet" href="styles.css?v=14" />
+  <link rel="stylesheet" href="styles.css?v=15" />
 </head>
 <body>
-  <header class="top">
-    <div class="top-brand">
-      <h1 class="app-title">Ma What's Dinner</h1>
-      <p class="sub">Plan dinners · sounds good · grocery · El Cajon stores</p>
-    </div>
-    <div class="header-actions">
+  <header class="top top-headliner">
+    <div class="header-actions header-corner">
       <button type="button" id="btn-install-pwa" class="secondary install-btn" hidden>Install app</button>
       <label class="zip-row">ZIP <input type="text" id="zip" value="92021" maxlength="5" /></label>
+    </div>
+    <div class="headliner-center">
+      <h1 class="app-title">Ma What's Dinner</h1>
+      <p class="daily-joke" id="daily-joke" aria-live="polite"></p>
     </div>
   </header>
 
@@ -204,12 +204,12 @@
     </form>
   </dialog>
 
-  <script src="data-seed.js?v=14"></script>
-  <script src="recipe-details.js?v=14"></script>
-  <script src="recipes-extra.js?v=14"></script>
-  <script src="rich-dinners.js?v=14"></script>
-  <script src="food-photos.js?v=14"></script>
-  <script src="protein-boosts.js?v=14"></script>
-  <script src="app.js?v=14"></script>
+  <script src="data-seed.js?v=15"></script>
+  <script src="recipe-details.js?v=15"></script>
+  <script src="recipes-extra.js?v=15"></script>
+  <script src="rich-dinners.js?v=15"></script>
+  <script src="food-photos.js?v=15"></script>
+  <script src="protein-boosts.js?v=15"></script>
+  <script src="app.js?v=15"></script>
 </body>
 </html>

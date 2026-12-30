@@ -25,33 +25,63 @@ body {
 }
 
 .top {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 1rem;
   padding: 1.25rem 1.25rem 1rem;
   border-bottom: 1px solid var(--border);
   background: var(--bg);
 }
 
-.top-brand { flex: 1 1 auto; min-width: 0; }
+.top-headliner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding-top: 1.5rem;
+  padding-bottom: 1.25rem;
+  min-height: 7.5rem;
+}
+
+.headliner-center {
+  width: 100%;
+  max-width: 36rem;
+  padding: 0 1rem;
+}
 
 .app-title {
   margin: 0;
-  font-size: clamp(2.35rem, 8vw, 3.75rem);
+  font-size: clamp(2.75rem, 11vw, 4.5rem);
   font-weight: 900;
-  letter-spacing: -0.035em;
-  line-height: 1.02;
+  letter-spacing: -0.04em;
+  line-height: 1;
   color: var(--text);
 }
 
-.sub { margin: 0.45rem 0 0; color: var(--muted); font-size: 0.9rem; max-width: 28rem; line-height: 1.45; }
+.daily-joke {
+  margin: 0.85rem 0 0;
+  color: var(--cyan);
+  font-size: clamp(0.95rem, 2.8vw, 1.1rem);
+  line-height: 1.45;
+  font-weight: 500;
+}
+
 .header-actions {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 0.5rem;
+}
+
+.header-corner {
+  position: absolute;
+  top: 0.85rem;
+  right: 1rem;
+}
+
+@media (max-width: 520px) {
+  .top-headliner { padding-top: 3.5rem; }
+  .header-corner { top: 0.65rem; right: 0.75rem; }
+  .zip-row input { width: 4.5rem; }
 }
 
 .install-btn {

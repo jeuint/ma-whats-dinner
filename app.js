@@ -984,7 +984,94 @@
     if (ver !== target) document.getElementById("btn-load-jan").click();
   }
 
+  const DAILY_JOKES = [
+    "Why did the taco break up with the burrito? Too wrapped up in themselves.",
+    "I told my fridge a joke. It gave me the cold shoulder.",
+    "What do you call fake spaghetti? An impasta.",
+    "Why don't eggs tell jokes? They'd crack each other up.",
+    "Dinner plans: 90% deciding what to eat, 10% eating.",
+    "My salad and I aren't dressing alike anymore.",
+    "Why did the cookie go to the doctor? It felt crumbly.",
+    "Parallel lines have so much in common. It's a shame they'll never meat.",
+    "I only have kitchen knives because they're my cutting-edge humor.",
+    "What did the grape say when it got stepped on? Nothing—it let out a little wine.",
+    "I'm on a seafood diet. I see food and I eat it.",
+    "Why did the tomato turn red? Because it saw the salad dressing.",
+    "Leftovers are just future-you's microwave treasure.",
+    "What do you call a sad coffee? Depresso.",
+    "My oven isn't broken; it's just on a permanent preheat of my patience.",
+    "Why did the mushroom get invited to parties? He's a fun guy.",
+    "Meal prep is just adult lunchables with better branding.",
+    "What did one plate say to the other? Lunch is on me.",
+    "I asked my dog what's for dinner. He said whatever hits the floor.",
+    "Why did the baker go broke? He kneaded dough.",
+    "Groceries: where 'just one thing' becomes a cart-wide personality test.",
+    "What's a chef's favorite music? Anything with good beets.",
+    "I don't need a recipe. I need whoever invented dishwashers.",
+    "Why did the banana go to the doctor? It wasn't peeling well.",
+    "Friday flex night: democracy, but only if everyone votes for tacos.",
+    "What do you call cheese that isn't yours? Nacho cheese.",
+    "My spice rack is just a museum of good intentions.",
+    "Why did the coffee file a police report? It got mugged.",
+    "Cooking tip: if at first you don't sauté, fry, fry again.",
+    "What did the baby corn say to mama corn? Where's popcorn?",
+    "The road to dinner is paved with 'what sounds good?'",
+    "Why don't oysters share? Because they're shellfish.",
+    "I thought about going on an all-kale diet, but I chickened out.",
+    "What's orange and sounds like a parrot? A carrot.",
+    "Rich shit night: when the grocery receipt needs emotional support.",
+    "Why did the lettuce win the race? It was ahead of the cabbage.",
+    "My favorite exercise is a cross between a lunge and a crunch. I call it lunch.",
+    "What do you call a bear with no teeth? A gummy bear.",
+    "House rule: no beans. Bean there, tolerated that.",
+    "Why did the scarecrow win an award? He was outstanding in his field—and had great stuffing.",
+    "Meal plan loaded. Confidence: chef's kiss. Execution: we'll see.",
+    "What do elves cook with? Shortening.",
+    "I like my steak like I like my jokes: well done.",
+    "Why did the fork break up with the spoon? It couldn't handle the stirring drama.",
+    "Today's special: whatever's in the week board and vibes.",
+    "What do you call a fish with no eyes? A fsh. What do you call dinner with no plan? Tuesday.",
+    "The skillet is non-stick; my motivation is not.",
+    "Why did the yogurt go to art school? It wanted to be cultured.",
+    "Smart & Final run: where 'final' means until next Sunday.",
+    "What did the waiter say to the dog? Bone appétit.",
+    "I burned my water. It's fine. We don't talk about pasta night.",
+    "Why did the cucumber call the police? It got in a pickle.",
+    "Kitchen OS retired. Ma still runs the board.",
+    "What's a vampire's favorite fruit? A blood orange. What's ours? anything without mustard.",
+    "Dinner math: feeds 4 means feeds 3 and a pyramid of snacks.",
+    "Why did the bread close its eyes? To loaf around.",
+    "If you can't stand the heat, order pizza. It's flex night somewhere.",
+    "What do you call a lazy sushi chef? A raw amateur.",
+    "Costco chicken: family-sized hope in a foil coffin.",
+    "Why did the potato sit down? It was a couch potato waiting for mash time.",
+    "Sounds good is a lifestyle, not a button.",
+    "What did the hungry clock do? Went back four seconds—for seconds.",
+    "El Cajon dinner forecast: partly cloudy with a chance of tacos.",
+    "Why don't scientists trust atoms? They make up everything, like my serving sizes.",
+    "My price book is fiction until Albertsons proves otherwise.",
+    "What do you call an Italian chef who's fixing a leak? A plumber with extra basil.",
+    "Ziti twice a month—because happiness has limits.",
+    "Why did the oven get promoted? It rose to the occasion.",
+    "Green onion OK. Regular onion: not in this house.",
+    "What's brown and sticky? A stick. What's green and sticky? Guac—if you mash it.",
+  ];
+
+  function dayOfYear(date) {
+    const start = new Date(date.getFullYear(), 0, 0);
+    const diff = date - start;
+    return Math.floor(diff / 86400000);
+  }
+
+  function renderDailyJoke() {
+    const el = document.getElementById("daily-joke");
+    if (!el) return;
+    const idx = dayOfYear(new Date()) % DAILY_JOKES.length;
+    el.textContent = DAILY_JOKES[idx];
+  }
+
   // Init
+  renderDailyJoke();
   document.getElementById("zip").value = getZip();
   document.getElementById("shop-week").value = "2027-01-03";
   document.getElementById("week-start").value = "2027-01-03";
