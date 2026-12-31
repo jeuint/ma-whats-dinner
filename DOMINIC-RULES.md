@@ -68,6 +68,7 @@ Summary:
 - **Pictures** per day/meal on the week view (sample/stock photos for dish style).
 - **Seasonings** shown beside each dish (smaller text to the right).
 - **Sounds good** tab: you pick what sounds good; assistant provides **full recipes** (not you inventing from scratch).
+- **Recipe steps:** written for beginners — real times/temps, what “done” looks like; no vague four-line copy-paste. Each recipe shows an **adapted from** link to a real publisher (Allrecipes, Budget Bytes, Food Network, etc.) in the app.
 - **~50 extra** dishes in Sounds good (you asked for more options).
 - **Rich shit** tab: Michelin-style plated dinners, grocery est. **under $250** hard cap (~$85–$225 typical), same house diet rules.
 - **Price book** + compare stores; totals use **your** prices; link/search when missing.

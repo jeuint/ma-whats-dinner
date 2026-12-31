@@ -694,6 +694,15 @@ label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem;
 .recipe-steps li { margin-bottom: 0.35rem; }
 .recipe-season { margin: 0.75rem 0 0; font-size: 0.8rem; color: var(--muted); }
 
+.recipe-source {
+  margin: 0.35rem 0 0.75rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.recipe-source a { color: var(--cyan); }
+
 @media (max-width: 560px) {
   .recipe-dialog-cols { grid-template-columns: 1fr; }
 }

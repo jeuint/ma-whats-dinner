@@ -468,7 +468,13 @@
       ? { items: rich.items, seasonings: rich.seasonings, image: rich.image }
       : window.MEALBOX_SEED.mealCatalog[key] || findCatalog(title);
     const meta = rich
-      ? { pitch: rich.pitch, steps: rich.steps, tags: [] }
+      ? {
+          pitch: rich.pitch,
+          steps: rich.steps,
+          tags: [],
+          source: rich.source,
+          sourceUrl: rich.sourceUrl,
+        }
       : findRecipeMeta(key);
     const body = document.getElementById("recipe-dialog-body");
     const steps =
@@ -490,19 +496,26 @@
                 boost.extras.map((i) => `<li>+ ${formatQty(i.qty)} ${i.unit} ${i.name}</li>`).join("") +
                 "</ul>"
               : ""
-          }<p class="hint">Turn on <strong>Make high protein</strong> in the header to add extras to This week&apos;s list.</p></aside>`
+          }</aside>`
         : "";
     const richCost = rich
       ? `<p class="rich-cost-line"><strong>Est. grocery:</strong> ~$${rich.estCost} for 3–4 (under $250 cap) · ${rich.vibe || ""}</p>`
       : "";
+    const sourceLine =
+      meta.sourceUrl && meta.source
+        ? `<p class="recipe-source">Adapted from <a href="${meta.sourceUrl}" target="_blank" rel="noopener noreferrer">${meta.source}</a> — written here in simple steps for our house.</p>`
+        : meta.sourceUrl
+          ? `<p class="recipe-source"><a href="${meta.sourceUrl}" target="_blank" rel="noopener noreferrer">See original recipe</a> (we simplified the steps).</p>`
+          : "";
     body.innerHTML = `
       <h2>${title}</h2>
       <p class="pitch">${meta.pitch || ""}</p>
+      ${sourceLine}
       ${richCost}
       ${hpBlock}
       <div class="recipe-dialog-cols">
         <div><h4>Get this</h4>${items}</div>
-        <div><h4>How to make it</h4>${steps}${season}</div>
+        <div><h4>How to make it (simple)</h4>${steps}${season}</div>
       </div>`;
     const likeBtn = document.getElementById("recipe-like-btn");
     likeBtn.textContent = getLiked().includes(key) ? "Remove from yes list" : "Sounds good";
