@@ -611,22 +611,20 @@
     }
 
     const shopEl = document.getElementById("week-shopping");
-    let shopHtml = `<h2 class="tile-heading">Grocery snapshot</h2>`;
-    shopHtml += `<p class="shop-lead">Family of 3–4${
-      isHighProtein() ? " · high protein on" : ""
-    }</p><ul>`;
+    let shopHtml = `<h2 class="tile-heading">Ingredients this week</h2>`;
+    shopHtml += `<p class="shop-lead">Family of 3–4 · totals add across planned dinners${
+      isHighProtein() ? " · high protein extras" : ""
+    }</p>`;
     if (!aggregated.length) {
-      shopHtml += "<li>Load January plan for a list.</li>";
+      shopHtml += '<p class="week-ing-empty">Load January plan for a list.</p>';
     } else {
-      aggregated.slice(0, 5).forEach((line) => {
+      shopHtml += '<ul class="week-ing-grid">';
+      aggregated.forEach((line) => {
         const q = formatQty(line.qty);
-        shopHtml += `<li><span><strong>${q} ${line.unit}</strong> ${line.name}</span></li>`;
+        shopHtml += `<li><span class="week-ing-qty">${q} ${line.unit}</span> ${line.name}</li>`;
       });
-      if (aggregated.length > 5) {
-        shopHtml += `<li><button type="button" class="ghost bento-jump-inline" data-tab="shop">+${aggregated.length - 5} items · shop tab</button></li>`;
-      }
+      shopHtml += "</ul>";
     }
-    shopHtml += "</ul>";
     shopEl.innerHTML = shopHtml;
 
     const daysEl = document.getElementById("week-days");
