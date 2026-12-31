@@ -3,13 +3,11 @@ description: Dominic standing rule — auto commit/push MealPlanner to main; Pag
 alwaysApply: true
 ---
 
-# Standing rule from Dominic (accessibility)
+# Standing rule from Dominic
 
-**Attributed to Dominic** (spoken aloud for a friend who cannot type).
+Always commit and push every change to the **Ma What's Dinner** app (MealPlanner repo) to GitHub **`main`** automatically and immediately, without asking for permission or confirmation. Auto-deploy to GitHub Pages should make every push live instantly. Dominic does not want to be asked to push — pushing is the default, always. If a push fails, report the failure, but never wait for approval to attempt it.
 
-Always commit and push every change to the **Ma What's Dinner** app (`Documents/MealPlanner`) to GitHub **`main`** automatically and immediately, without asking for permission or confirmation. Auto-deploy to GitHub Pages should make every push live instantly. Dominic does not want to be asked to push — pushing is the default, always. If a push fails, report the failure, but never wait for approval to attempt it.
-
-**Documentation + live:** When Dominic requests updates, record them in **`DOMINIC-RULES.md`** and **this file** (preferences, standing rules, deploy behavior, product changes). Ship those doc updates in the same commit/push as the app changes so GitHub **`main`** and Pages stay current — no asking permission to document or push.
+**Documentation + live:** When Dominic requests updates, record them in **`DOMINIC-RULES.md`** and **this file** (app preferences, standing rules, deploy behavior, product changes — **no PII** in those docs). Ship doc updates in the same commit/push as app changes so GitHub **`main`** and Pages stay current — no asking permission to document or push.
 
 ## Agent behavior
 

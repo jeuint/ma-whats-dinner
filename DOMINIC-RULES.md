@@ -3,8 +3,9 @@
 Compiled from everything you asked for in this chat (budget, life, **Ma What's Dinner**, design, deploy, and agent behavior). Use this when continuing work on the meal planner or related tasks.
 
 **Live app (canonical):** https://jeuint.github.io/ma-whats-dinner/  
-**Project folder:** `.`  
-**GitHub:** `jeuint` / `ma-whats-dinner`
+**Repo:** `jeuint/ma-whats-dinner` on GitHub (local checkout: MealPlanner project folder on Dominic’s machine).
+
+**Privacy:** This file is pushed to a public repo — **no PII** (addresses, income/debt, names of people, local paths with usernames, or medical details). App-only preferences and deploy rules only.
 
 ---
 
@@ -49,7 +50,7 @@ Summary:
 
 ## Household & diet rules (baked into the app)
 
-- **Family:** 3–4 people; **ZIP** default **92021** (El Cajon area).
+- **Family:** 3–4 people; default grocery **ZIP** is whatever is set in the app (not repeated here).
 - **Stores for prices:** Albertsons, Costco, Smart & Final.
 - **No beans** (not as a main; sides/context as you specified earlier).
 - **No fish**, **no shrimp** in the plan/recipes.
@@ -112,7 +113,7 @@ Summary:
 - **Share link** = GitHub Pages URL above.
 - Commits: agent does the work; Dominic does not run git himself.
 
-### Standing rule from Dominic (accessibility — spoken 2026-12-30)
+### Standing rule from Dominic (spoken 2026-12-30)
 
 > **Standing rule from Dominic:** Always commit and push every change to the Ma What's Dinner app to GitHub **main** automatically and immediately, without asking for permission or confirmation. Auto-deploy to GitHub Pages should make every push live instantly. Dominic does not want to be asked to push — pushing is the default, always. If a push fails, report the failure, but never wait for approval to attempt it.
 
@@ -123,7 +124,6 @@ Summary:
 
 ---
 
-[Personal/finance notes removed from repository history.]
 ## Disregarded / cancelled in chat
 
 - Last widget/financial-goals prompts on 2nd monitor — **disregard** (“get rid of last 3 prompts”).
@@ -154,4 +154,4 @@ Summary:
 | Photos | `food-photos.js`, `dish-photos-ids.json`, `build-food-photos.ps1` |
 | Mockups | `mockups/*` (not live) |
 
-*Last consolidated: 2026-12-30 (standing rule: auto-push + document updates in rules files and push live).*
+*Last consolidated: 2026-12-30 (PII removed from repo copy; auto-push + document updates in rules files).*
