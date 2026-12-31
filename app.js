@@ -1,6 +1,8 @@
 (function () {
-  window.MealboxFamily.init();
   const FA = window.MealboxFamily;
+
+  function launchApp() {
+    if (!FA.initForSession()) return;
 
   const STORAGE = {
     plan: "mealbox_plan_2027-01_v3",
@@ -1265,26 +1267,15 @@
   }
 
   function renderFamilySwitcher() {
-    const wrap = document.getElementById("family-switcher");
     const label = document.getElementById("family-active-label");
-    const tools = document.getElementById("family-account-tools");
-    if (!wrap) return;
+    const session = window.MealboxAuth?.getSession();
     const active = FA.getActiveFamilyMeta();
     if (label) {
-      label.textContent = `Signed into: ${active?.name || "Family"} (data stays separate from other families on this device)`;
+      const who = session?.username ? `@${session.username}` : "";
+      label.textContent = `${active?.name || "Family"} ${who} · log out to use a different family login on this phone`;
     }
-    wrap.innerHTML = "";
-    FA.listFamilies().forEach((f) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "family-chip" + (f.id === FA.getActiveFamilyId() ? " active" : "");
-      btn.textContent = `${f.emoji || "🏠"} ${f.name}`;
-      btn.addEventListener("click", () => {
-        if (f.id !== FA.getActiveFamilyId()) FA.switchFamily(f.id);
-      });
-      wrap.appendChild(btn);
-    });
-    if (tools) tools.hidden = !FA.isActiveProfileOwner();
+    const tools = document.getElementById("family-account-tools");
+    if (tools) tools.hidden = true;
   }
 
   function renderProfileDialog() {
@@ -1347,14 +1338,36 @@
 
   function loadTastesForm() {
     const t = FA.getTastes();
-    document.getElementById("taste-like-cuisines").value = t.likeCuisines || "";
-    document.getElementById("taste-dislike-cuisines").value = t.dislikeCuisines || "";
-    document.getElementById("taste-like-ingredients").value = t.likeIngredients || "";
-    document.getElementById("taste-dislike-ingredients").value = t.dislikeIngredients || "";
-    document.getElementById("taste-like-types").value = t.likeMealTypes || "";
-    document.getElementById("taste-dislike-types").value = t.dislikeMealTypes || "";
-    document.getElementById("taste-spice-max").value = t.spiceMax || "any";
-    document.getElementById("taste-hide-disliked").checked = t.hideDisliked !== false;
+    const set = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.value = val;
+    };
+    set("taste-like-cuisines", t.likeCuisines || "");
+    set("taste-dislike-cuisines", t.dislikeCuisines || "");
+    set("taste-like-ingredients", t.likeIngredients || "");
+    set("taste-dislike-ingredients", t.dislikeIngredients || "");
+    set("taste-like-types", t.likeMealTypes || "");
+    set("taste-dislike-types", t.dislikeMealTypes || "");
+    set("taste-want-foods", t.wantFoods || "");
+    set("taste-spice-max", t.spiceMax || "any");
+    const hide = document.getElementById("taste-hide-disliked");
+    if (hide) hide.checked = t.hideDisliked !== false;
+  }
+
+  function saveTastesFromForm() {
+    FA.setTastes({
+      likeCuisines: document.getElementById("taste-like-cuisines")?.value || "",
+      dislikeCuisines: document.getElementById("taste-dislike-cuisines")?.value || "",
+      likeIngredients: document.getElementById("taste-like-ingredients")?.value || "",
+      dislikeIngredients: document.getElementById("taste-dislike-ingredients")?.value || "",
+      likeMealTypes: document.getElementById("taste-like-types")?.value || "",
+      dislikeMealTypes: document.getElementById("taste-dislike-types")?.value || "",
+      wantFoods: document.getElementById("taste-want-foods")?.value || "",
+      spiceMax: document.getElementById("taste-spice-max")?.value || "any",
+      hideDisliked: document.getElementById("taste-hide-disliked")?.checked !== false,
+    });
+    renderRecipeBoard();
+    fillMealSelect();
   }
 
   const profileDialog = document.getElementById("profile-dialog");
@@ -1384,28 +1397,20 @@
     renderProfileDialog();
   });
 
-  document.getElementById("family-new")?.addEventListener("click", () => {
-    if (!FA.isActiveProfileOwner()) return;
-    const name = prompt("Name for the new family account (separate dinner plan and data):", "New family");
-    if (name === null) return;
-    FA.createFamily(name);
-  });
-
   document.getElementById("family-tastes-form")?.addEventListener("submit", (e) => {
     e.preventDefault();
-    FA.setTastes({
-      likeCuisines: document.getElementById("taste-like-cuisines").value,
-      dislikeCuisines: document.getElementById("taste-dislike-cuisines").value,
-      likeIngredients: document.getElementById("taste-like-ingredients").value,
-      dislikeIngredients: document.getElementById("taste-dislike-ingredients").value,
-      likeMealTypes: document.getElementById("taste-like-types").value,
-      dislikeMealTypes: document.getElementById("taste-dislike-types").value,
-      spiceMax: document.getElementById("taste-spice-max").value,
-      hideDisliked: document.getElementById("taste-hide-disliked").checked,
-    });
-    renderRecipeBoard();
-    fillMealSelect();
-    alert("Saved family tastes for this account.");
+    saveTastesFromForm();
+    const toast = document.getElementById("tastes-saved-toast");
+    if (toast) {
+      toast.hidden = false;
+      setTimeout(() => {
+        toast.hidden = true;
+      }, 2500);
+    }
+  });
+
+  document.getElementById("btn-logout")?.addEventListener("click", () => {
+    if (confirm("Log out of this family account on this phone?")) window.MealboxAuth.logout();
   });
 
   // Init
@@ -1445,13 +1450,14 @@
     if (installBtn) installBtn.hidden = true;
   });
 
-  const BACKUP_VERSION = 2;
+  const BACKUP_VERSION = 3;
 
   function exportBackup() {
     const pack = {
       app: "ma-whats-dinner",
       backupVersion: BACKUP_VERSION,
       exportedAt: new Date().toISOString(),
+      account: window.MealboxAuth?.exportAccountForActiveFamily(),
       families: FA.exportAllFamilyData(),
     };
     const blob = new Blob([JSON.stringify(pack, null, 2)], { type: "application/json" });
@@ -1472,7 +1478,10 @@
           return;
         }
         if (!confirm("Replace this device's family accounts and meal data with the backup?")) return;
-        if (pack.backupVersion >= 2 && pack.families) {
+        if (pack.backupVersion >= 3 && pack.families) {
+          if (pack.account) window.MealboxAuth.importFamilyPack(pack);
+          else FA.importAllFamilyData(pack.families);
+        } else if (pack.backupVersion >= 2 && pack.families) {
           FA.importAllFamilyData(pack.families);
         } else if (pack.data) {
           Object.values(STORAGE).forEach((key) => localStorage.removeItem(key));
@@ -1481,7 +1490,7 @@
           });
           localStorage.removeItem(FA.REGISTRY_KEY);
           FA.dropCache();
-          FA.init();
+          FA.migrateLegacyOnly();
         } else {
           alert("Backup format not recognized.");
           return;
@@ -1533,4 +1542,9 @@
       })
       .catch(() => {});
   }
+  }
+
+  window.addEventListener("mealbox-authenticated", launchApp, { once: true });
+  const appShell = document.getElementById("app-shell");
+  if (appShell && !appShell.hidden) launchApp();
 })();

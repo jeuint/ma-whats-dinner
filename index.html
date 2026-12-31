@@ -9,12 +9,53 @@
   <meta name="apple-mobile-web-app-title" content="Ma What's Dinner" />
   <meta name="description" content="Weekly dinners, recipes, grocery lists, and a new joke every day." />
   <title>Ma What's Dinner</title>
-  <link rel="manifest" href="manifest.webmanifest?v=22" />
+  <link rel="manifest" href="manifest.webmanifest?v=23" />
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icons/icon.svg" />
-  <link rel="stylesheet" href="styles.css?v=22" />
+  <link rel="stylesheet" href="styles.css?v=23" />
 </head>
 <body>
+  <section id="login-gate" class="login-gate" aria-label="Family login">
+    <div class="login-card tile">
+      <h1 class="login-title">Ma What&apos;s Dinner</h1>
+      <p class="hint">Sign in to your family account. Each family&apos;s plan and data stays private on this phone.</p>
+      <p id="login-error" class="login-error" hidden></p>
+
+      <div id="login-panel">
+        <form id="login-form" class="login-form">
+          <label>Username <input type="text" id="login-username" autocomplete="username" required minlength="3" /></label>
+          <label>Password <input type="password" id="login-password" autocomplete="current-password" required minlength="6" /></label>
+          <button type="submit" id="login-submit">Log in</button>
+        </form>
+        <p class="login-switch"><a href="#" id="show-signup">Create a new family account</a></p>
+        <label class="login-import">New phone? <input type="file" id="login-import-file" accept="application/json,.json" /> Import family file from owner</label>
+      </div>
+
+      <div id="signup-panel" hidden>
+        <form id="signup-form" class="login-form">
+          <label>Family name <input type="text" id="signup-family-name" placeholder="The Garcias" required /></label>
+          <label>Owner username <input type="text" id="signup-username" autocomplete="username" required minlength="3" /></label>
+          <label>Password <input type="password" id="signup-password" autocomplete="new-password" required minlength="6" /></label>
+          <label>Confirm password <input type="password" id="signup-password2" autocomplete="new-password" required minlength="6" /></label>
+          <button type="submit" id="signup-submit">Create family account</button>
+        </form>
+        <p class="login-switch"><a href="#" id="show-login">Back to log in</a></p>
+      </div>
+
+      <div id="legacy-secure-panel" hidden>
+        <h2>Secure your existing plan</h2>
+        <p class="hint">We found a dinner plan on this phone. Choose a username and password so only your family can open it.</p>
+        <form id="legacy-secure-form" class="login-form">
+          <label>Family name <input type="text" id="legacy-family-name" value="Our family" /></label>
+          <label>Username <input type="text" id="legacy-username" autocomplete="username" required minlength="3" /></label>
+          <label>Password <input type="password" id="legacy-password" autocomplete="new-password" required minlength="6" /></label>
+          <button type="submit">Save &amp; continue</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <div id="app-shell" hidden>
   <header class="top top-headliner">
     <div class="profile-corner header-corner-left">
       <button type="button" id="btn-profile" class="profile-trigger" aria-haspopup="dialog" aria-controls="profile-dialog">
@@ -26,6 +67,7 @@
       </button>
     </div>
     <div class="header-actions header-corner">
+      <button type="button" id="btn-logout" class="ghost logout-btn">Log out</button>
       <button type="button" id="btn-install-pwa" class="secondary install-btn" hidden>Install app</button>
       <label class="zip-row">ZIP <input type="text" id="zip" value="92021" maxlength="5" /></label>
     </div>
@@ -38,6 +80,7 @@
   <nav class="tabs bento-tabs" role="tablist">
     <button type="button" class="tab active" data-tab="week">This week</button>
     <button type="button" class="tab" data-tab="plan">Month plan</button>
+    <button type="button" class="tab tab-tastes" data-tab="tastes">Family tastes</button>
     <button type="button" class="tab" data-tab="ideas">Sounds good</button>
     <button type="button" class="tab tab-rich" data-tab="rich">Rich shit</button>
     <button type="button" class="tab" data-tab="shop">Grocery &amp; prices</button>
@@ -49,6 +92,7 @@
       <div class="toolbar week-toolbar bento-bar">
         <label>Week starting <input type="date" id="week-start" /></label>
         <button type="button" id="btn-refresh-week" class="secondary">Refresh</button>
+        <button type="button" class="secondary bento-jump" data-tab="tastes">Edit family tastes</button>
       </div>
       <p class="hint bento-hint"><strong>Tap any day</strong> to pick dinner — everyone sees the same week · Fri/Sat flex until you plan something</p>
       <div id="week-shopping" class="tile tile-grocery week-shopping week-shopping-top"></div>
@@ -96,11 +140,42 @@
       </div>
     </section>
 
+    <section id="panel-tastes" class="panel">
+      <div class="panel-sheet tile family-tastes-panel">
+        <form id="family-tastes-form" class="family-tastes-card">
+          <h2>What our family likes</h2>
+          <p class="hint">Everyone in your family can edit this. Likes, wants, and dislikes shape dinner pickers and Sounds good — same shared week for all profiles.</p>
+          <p id="tastes-saved-toast" class="tastes-saved-toast" hidden>Saved — meal suggestions updated.</p>
+          <div class="tastes-grid">
+            <label>Want these foods <input type="text" id="taste-want-foods" placeholder="ziti, orange chicken, steak tacos" /></label>
+            <label>Like cuisines <input type="text" id="taste-like-cuisines" placeholder="mexican, asian, italian" /></label>
+            <label>Dislike cuisines <input type="text" id="taste-dislike-cuisines" placeholder="indian" /></label>
+            <label>Like ingredients <input type="text" id="taste-like-ingredients" placeholder="chicken, beef, rice" /></label>
+            <label>Dislike ingredients <input type="text" id="taste-dislike-ingredients" placeholder="coconut, pork" /></label>
+            <label>Like meal types <input type="text" id="taste-like-types" placeholder="tacos, pasta, bowls" /></label>
+            <label>Dislike meal types <input type="text" id="taste-dislike-types" placeholder="soup" /></label>
+            <label>Spice comfort
+              <select id="taste-spice-max">
+                <option value="any">Any heat</option>
+                <option value="medium">Medium max</option>
+                <option value="mild">Mild only</option>
+              </select>
+            </label>
+            <label class="taste-hide-row">
+              <input type="checkbox" id="taste-hide-disliked" checked />
+              Hide strong dislikes from pickers (vs. just sorting lower)
+            </label>
+          </div>
+          <button type="submit">Save family tastes</button>
+        </form>
+      </div>
+    </section>
+
     <section id="panel-ideas" class="panel">
       <div class="panel-sheet tile">
       <div class="ideas-intro card">
         <h2>Pick what sounds good</h2>
-        <p class="hint">We wrote the recipe—you just tap <strong>Sounds good</strong> or open a card for the full steps. No beans · no fish · no mustard · no mushrooms · no onion (green onion OK).</p>
+        <p class="hint">We wrote the recipe—you just tap <strong>Sounds good</strong> or open a card for the full steps. Ranked by your <button type="button" class="linkish bento-jump" data-tab="tastes">Family tastes</button>. No beans · no fish · no mustard · no mushrooms · no onion (green onion OK).</p>
         <label class="mood-label">I'm craving…
           <input type="text" id="recipe-mood" placeholder="e.g. tacos, pasta, something quick" />
         </label>
@@ -167,33 +242,9 @@
         </thead>
         <tbody></tbody>
       </table>
-      <form id="family-tastes-form" class="card family-tastes-card">
-        <h2>What this family likes</h2>
-        <p class="hint">One shared taste profile per family account. Pickers and Sounds good boost likes and hide or push down dislikes (comma-separated words).</p>
-        <div class="tastes-grid">
-          <label>Like cuisines <input type="text" id="taste-like-cuisines" placeholder="mexican, asian, italian" /></label>
-          <label>Dislike cuisines <input type="text" id="taste-dislike-cuisines" placeholder="indian" /></label>
-          <label>Like ingredients <input type="text" id="taste-like-ingredients" placeholder="chicken, beef, rice" /></label>
-          <label>Dislike ingredients <input type="text" id="taste-dislike-ingredients" placeholder="coconut, pork" /></label>
-          <label>Like meal types <input type="text" id="taste-like-types" placeholder="tacos, pasta, bowls" /></label>
-          <label>Dislike meal types <input type="text" id="taste-dislike-types" placeholder="soup" /></label>
-          <label>Spice comfort
-            <select id="taste-spice-max">
-              <option value="any">Any heat</option>
-              <option value="medium">Medium max</option>
-              <option value="mild">Mild only</option>
-            </select>
-          </label>
-          <label class="taste-hide-row">
-            <input type="checkbox" id="taste-hide-disliked" checked />
-            Hide strong dislikes from pickers (vs. just sorting lower)
-          </label>
-        </div>
-        <button type="submit" class="secondary">Save family tastes</button>
-      </form>
       <div class="card share-card">
         <h2>Share with someone else</h2>
-        <p class="hint">Each device keeps its own data in the browser. <strong>Download my backup</strong> sends a small JSON file you can text or email; the other person uses <strong>Import backup</strong> after opening the app.</p>
+        <p class="hint"><strong>Download my backup</strong> (v3) includes your login + family data — send it so someone else can <strong>Import family file</strong> on the login screen, then sign in with the same username and password. Owner: use Profile → Members to add people on this phone.</p>
         <div class="toolbar">
           <button type="button" id="btn-export-backup" class="secondary">Download my backup</button>
           <button type="button" id="btn-import-backup" class="secondary">Import backup</button>
@@ -282,13 +333,16 @@
     </form>
   </dialog>
 
-  <script src="family-account.js?v=22"></script>
-  <script src="data-seed.js?v=22"></script>
-  <script src="recipe-details.js?v=22"></script>
-  <script src="recipes-extra.js?v=22"></script>
-  <script src="rich-dinners.js?v=22"></script>
-  <script src="food-photos.js?v=22"></script>
-  <script src="protein-boosts.js?v=22"></script>
-  <script src="app.js?v=22"></script>
+  </div>
+
+  <script src="family-account.js?v=23"></script>
+  <script src="family-auth.js?v=23"></script>
+  <script src="data-seed.js?v=23"></script>
+  <script src="recipe-details.js?v=23"></script>
+  <script src="recipes-extra.js?v=23"></script>
+  <script src="rich-dinners.js?v=23"></script>
+  <script src="food-photos.js?v=23"></script>
+  <script src="protein-boosts.js?v=23"></script>
+  <script src="app.js?v=23"></script>
 </body>
 </html>

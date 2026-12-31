@@ -44,6 +44,7 @@
       dislikeIngredients: "",
       likeMealTypes: "",
       dislikeMealTypes: "",
+      wantFoods: "",
       spiceMax: "any",
       hideDisliked: true,
     };
@@ -182,17 +183,19 @@
   }
 
   function getActiveFamilyId() {
-    const reg = ensureRegistry();
-    return reg.activeFamilyId;
+    const reg = getRegistry();
+    return reg?.activeFamilyId || null;
   }
 
   function getActiveFamilyMeta() {
-    const reg = ensureRegistry();
+    const reg = getRegistry();
+    if (!reg) return null;
     return reg.families.find((f) => f.id === reg.activeFamilyId) || reg.families[0];
   }
 
   function listFamilies() {
-    return ensureRegistry().families;
+    const reg = getRegistry();
+    return reg?.families || [];
   }
 
   function patchActiveBlob(patch) {
@@ -242,6 +245,9 @@
     });
     tokenize(tastes.likeMealTypes).forEach((t) => {
       if (text.includes(t)) score += 2;
+    });
+    tokenize(tastes.wantFoods).forEach((t) => {
+      if (text.includes(t)) score += 5;
     });
 
     const hotWords = ["chipotle", "cajun", "buffalo", "jalape", "sriracha", "spicy", "hot honey", "blackened", "gochujang"];
@@ -394,13 +400,24 @@
     return true;
   }
 
-  function init() {
+  function migrateLegacyOnly() {
     migrateLegacy();
-    ensureRegistry();
+  }
+
+  function initForSession() {
+    const reg = getRegistry();
+    if (!reg?.families?.length) return false;
+    return true;
   }
 
   window.MealboxFamily = {
-    init,
+    init: initForSession,
+    migrateLegacyOnly,
+    initForSession,
+    newFamilyId: () => newId("f"),
+    createDefaultBlob: defaultFamilyBlob,
+    saveBlobPublic: saveBlob,
+    saveRegistry,
     REGISTRY_KEY,
     familyBlobKey,
     PROFILE_EMOJIS,
