@@ -3,3 +3,8 @@ Desktop.ini
 .DS_Store
 *.zip
 .tools/
+.cursor/
+pexels-title-audit.csv
+pexels-fetch-results.json
+pexels-unique-ids.txt
+pexels-verified-meta.csv

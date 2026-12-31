@@ -332,6 +332,7 @@
 
   // --- Tabs ---
   function activateTab(tabId) {
+    if (tabId === "tastes" || tabId === "prices") tabId = "week";
     document.querySelectorAll(".tab").forEach((b) => {
       b.classList.toggle("active", b.dataset.tab === tabId);
     });
@@ -963,81 +964,9 @@
     document.getElementById("estimate-dialog").showModal();
   }
 
-  // --- Price book ---
-  function renderPriceTable() {
-    const tbody = document.querySelector("#price-table tbody");
-    tbody.innerHTML = "";
-    getPrices()
-      .sort((a, b) => a.item.localeCompare(b.item))
-      .forEach((p, idx) => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${p.item}</td>
-          <td>${p.unit || ""}</td>
-          <td>${fmt(p.albertsons)}</td>
-          <td>${fmt(p.costco)}</td>
-          <td>${fmt(p.smartfinal)}</td>
-          <td><button type="button" data-idx="${idx}">Del</button></td>`;
-        tr.querySelector("button").addEventListener("click", () => {
-          const list = getPrices();
-          list.splice(idx, 1);
-          setPrices(list);
-          renderPriceTable();
-          refreshDatalist();
-        });
-        tbody.appendChild(tr);
-      });
-  }
-
   function fmt(n) {
     return typeof n === "number" && !Number.isNaN(n) ? `$${n.toFixed(2)}` : "—";
   }
-
-  function refreshDatalist() {
-    const dl = document.getElementById("ingredient-suggestions");
-    dl.innerHTML = "";
-    getPrices().forEach((p) => {
-      const opt = document.createElement("option");
-      opt.value = p.item;
-      dl.appendChild(opt);
-    });
-  }
-
-  document.getElementById("price-form").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const entry = {
-      item: normItem(document.getElementById("price-item").value),
-      unit: document.getElementById("price-unit").value.trim(),
-      albertsons: numOrUndef(document.getElementById("price-albertsons").value),
-      costco: numOrUndef(document.getElementById("price-costco").value),
-      smartfinal: numOrUndef(document.getElementById("price-smartfinal").value),
-      updated: document.getElementById("price-date").value,
-    };
-    const list = getPrices().filter((p) => normItem(p.item) !== entry.item);
-    list.push(entry);
-    setPrices(list);
-    e.target.reset();
-    renderPriceTable();
-    refreshDatalist();
-  });
-
-  function numOrUndef(v) {
-    const n = parseFloat(v);
-    return Number.isFinite(n) ? n : undefined;
-  }
-
-  document.getElementById("btn-seed-prices").addEventListener("click", () => {
-    if (!confirm("Load starter SD-area estimates? This won't delete items you already saved.")) return;
-    const existing = getPrices();
-    const byItem = new Map(existing.map((p) => [normItem(p.item), p]));
-    window.MEALBOX_SEED.starterPrices.forEach((p) => {
-      const key = normItem(p.item);
-      if (!byItem.has(key)) byItem.set(key, { ...p, item: key });
-    });
-    setPrices([...byItem.values()]);
-    renderPriceTable();
-    refreshDatalist();
-  });
 
   // --- Shopping list ---
   function mealsForWeek(startDate) {
@@ -1221,52 +1150,9 @@
     el.textContent = DAILY_JOKES[idx];
   }
 
-  function loadTastesForm() {
-    const t = MT.getTastes();
-    const set = (id, val) => {
-      const el = document.getElementById(id);
-      if (el) el.value = val;
-    };
-    set("taste-want-foods", t.wantFoods || "");
-    set("taste-like-cuisines", t.likeCuisines || "");
-    set("taste-dislike-cuisines", t.dislikeCuisines || "");
-    set("taste-like-ingredients", t.likeIngredients || "");
-    set("taste-dislike-ingredients", t.dislikeIngredients || "");
-    set("taste-like-types", t.likeMealTypes || "");
-    set("taste-dislike-types", t.dislikeMealTypes || "");
-    set("taste-spice-max", t.spiceMax || "any");
-    const hide = document.getElementById("taste-hide-disliked");
-    if (hide) hide.checked = t.hideDisliked !== false;
-  }
-
-  document.getElementById("house-tastes-form")?.addEventListener("submit", (e) => {
-    e.preventDefault();
-    MT.setTastes({
-      wantFoods: document.getElementById("taste-want-foods")?.value || "",
-      likeCuisines: document.getElementById("taste-like-cuisines")?.value || "",
-      dislikeCuisines: document.getElementById("taste-dislike-cuisines")?.value || "",
-      likeIngredients: document.getElementById("taste-like-ingredients")?.value || "",
-      dislikeIngredients: document.getElementById("taste-dislike-ingredients")?.value || "",
-      likeMealTypes: document.getElementById("taste-like-types")?.value || "",
-      dislikeMealTypes: document.getElementById("taste-dislike-types")?.value || "",
-      spiceMax: document.getElementById("taste-spice-max")?.value || "any",
-      hideDisliked: document.getElementById("taste-hide-disliked")?.checked !== false,
-    });
-    renderRecipeBoard();
-    fillMealSelect();
-    const toast = document.getElementById("tastes-saved-toast");
-    if (toast) {
-      toast.hidden = false;
-      setTimeout(() => {
-        toast.hidden = true;
-      }, 2500);
-    }
-  });
-
   // Init
   document.title = "Ma What's Dinner";
   renderDailyJoke();
-  loadTastesForm();
   document.getElementById("zip").value = getZip();
   document.getElementById("shop-week").value = "2027-01-03";
   document.getElementById("week-start").value = "2027-01-03";
@@ -1278,8 +1164,6 @@
     renderWeekPanel();
   }
   renderRecipeBoard();
-  renderPriceTable();
-  refreshDatalist();
 
   let deferredInstallPrompt = null;
   const installBtn = document.getElementById("btn-install-pwa");
