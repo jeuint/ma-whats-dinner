@@ -110,9 +110,14 @@ Summary:
 ## Deploy & git
 
 - **Share link** = GitHub Pages URL above.
-- Push **`main`** when you want people to see changes (“make it live”).
-- Commits: agent does the work; you prefer not to run git yourself.
-- Protected `main` may need your approval on push — that’s expected.
+- Commits: agent does the work; Dominic does not run git himself.
+
+### Standing rule from Dominic (accessibility — spoken 2026-12-30)
+
+> **Standing rule from Dominic:** Always commit and push every change to the Ma What's Dinner app to GitHub **main** automatically and immediately, without asking for permission or confirmation. Auto-deploy to GitHub Pages should make every push live instantly. Dominic does not want to be asked to push — pushing is the default, always. If a push fails, report the failure, but never wait for approval to attempt it.
+
+- **Workflow:** `.github/workflows/pages.yml` runs on every push to `main` (no manual Pages deploy).
+- Cursor rule copy (local): `.cursor/rules/dominic-auto-push-github.mdc`
 
 ---
 
