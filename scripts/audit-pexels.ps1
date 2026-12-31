@@ -1,5 +1,5 @@
 ﻿$ErrorActionPreference = "Continue"
-$root = "."
+$root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $path = Join-Path $root "food-photos.js"
 $text = Get-Content $path -Raw
 $dishes = @()

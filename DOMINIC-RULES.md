@@ -5,7 +5,7 @@ Compiled from everything you asked for in this chat (budget, life, **Ma What's D
 **Live app (canonical):** https://jeuint.github.io/ma-whats-dinner/  
 **Repo:** `jeuint/ma-whats-dinner` on GitHub (local checkout: MealPlanner project folder on Dominic’s machine).
 
-**Privacy:** This file is pushed to a public repo — **no PII** (addresses, income/debt, names of people, local paths with usernames, or medical details). App-only preferences and deploy rules only.
+**Privacy:** This file is pushed to a public repo — **no PII** (addresses, income/debt, names of people, local paths with usernames, or medical details). App-only preferences and deploy rules only. If sensitive data is ever committed, follow **[SENSITIVE-DATA-REMOVAL.md](./SENSITIVE-DATA-REMOVAL.md)** (GitHub’s history-rewrite + force-push process).
 
 ---
 

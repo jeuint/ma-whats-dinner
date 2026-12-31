@@ -1,4 +1,4 @@
-$root = "."
+$root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $fixes = Get-Content (Join-Path $root "photo-fixes.json") | ConvertFrom-Json
 $path = Join-Path $root "food-photos.js"
 $text = Get-Content $path -Raw

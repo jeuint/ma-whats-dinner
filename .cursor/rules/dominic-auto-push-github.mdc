@@ -9,6 +9,8 @@ Always commit and push every change to the **Ma What's Dinner** app (MealPlanner
 
 **Documentation + live:** When Dominic requests updates, record them in **`DOMINIC-RULES.md`** and **this file** (app preferences, standing rules, deploy behavior, product changes — **no PII** in those docs). Ship doc updates in the same commit/push as app changes so GitHub **`main`** and Pages stay current — no asking permission to document or push.
 
+**Sensitive data:** Public repo. If PII or secrets are committed, follow **`SENSITIVE-DATA-REMOVAL.md`** (rotate secrets; `git-filter-repo` + force-push for personal data; GitHub Support if needed).
+
 ## Agent behavior
 
 - After completing MealPlanner edits, run `git add`, `git commit`, and `git push origin main` in the same session without prompting Dominic to push.
