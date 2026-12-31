@@ -11,7 +11,7 @@
   --muted: #7a8a9e;
   --border: #1f2936;
   --warn: #f0b429;
-  --sd-ocean: url("https://images.pexels.com/photos/1770310/pexels-photo-1770310.jpeg?auto=compress&cs=tinysrgb&w=1920");
+  --page-backdrop: url("https://images.pexels.com/photos/1095550/pexels-photo-1095550.jpeg?auto=compress&cs=tinysrgb&w=1920");
   font-family: "Segoe UI", system-ui, sans-serif;
 }
 
@@ -24,10 +24,10 @@ body {
   line-height: 1.45;
   background-color: var(--bg);
   background-image:
-    linear-gradient(rgba(11, 15, 20, 0.84), rgba(11, 15, 20, 0.9)),
-    var(--sd-ocean);
+    linear-gradient(rgba(11, 15, 20, 0.72), rgba(11, 15, 20, 0.82)),
+    var(--page-backdrop);
   background-size: cover;
-  background-position: center 35%;
+  background-position: center center;
   background-attachment: fixed;
 }
 
