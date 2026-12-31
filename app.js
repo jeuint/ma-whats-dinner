@@ -210,6 +210,42 @@
     saveJson(STORAGE.plan, plan);
   }
 
+  function planDateKey(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function getMealForDate(date) {
+    const plan = getPlan();
+    const iso = planDateKey(date);
+    if (plan[iso]) return plan[iso];
+    if (date.getFullYear() === PLAN_YEAR && date.getMonth() === PLAN_MONTH) {
+      const legacy = plan[String(date.getDate())];
+      if (legacy) return legacy;
+    }
+    return "";
+  }
+
+  function setMealForDate(date, mealName) {
+    const plan = getPlan();
+    const iso = planDateKey(date);
+    const trimmed = (mealName || "").trim();
+    if (trimmed) {
+      plan[iso] = trimmed;
+      if (date.getFullYear() === PLAN_YEAR && date.getMonth() === PLAN_MONTH) {
+        plan[String(date.getDate())] = trimmed;
+      }
+    } else {
+      delete plan[iso];
+      if (date.getFullYear() === PLAN_YEAR && date.getMonth() === PLAN_MONTH) {
+        delete plan[String(date.getDate())];
+      }
+    }
+    setPlan(plan);
+  }
+
   function getZip() {
     return localStorage.getItem(STORAGE.zip) || "92021";
   }
@@ -490,27 +526,26 @@
 
   // --- This week (readable view) ---
   function weekMealsFromStart(startDate) {
-    const plan = getPlan();
     const days = [];
     const start = new Date(startDate);
+    start.setHours(12, 0, 0, 0);
     for (let i = 0; i < 7; i++) {
       const d = new Date(start);
       d.setDate(start.getDate() + i);
-      const inPlan =
-        d.getFullYear() === PLAN_YEAR && d.getMonth() === PLAN_MONTH;
+      d.setHours(12, 0, 0, 0);
       const dayNum = d.getDate();
       const dow = d.toLocaleDateString("en-US", { weekday: "long" });
-      const flex = inPlan && isFlexWeekday(PLAN_YEAR, PLAN_MONTH, dayNum);
-      const meal = inPlan && !flex ? plan[String(dayNum)] || "" : "";
+      const meal = getMealForDate(d);
+      const flexNight = isFlexWeekday(d.getFullYear(), d.getMonth(), dayNum);
+      const flex = flexNight && !meal;
       days.push({
         date: d,
         dayNum,
         dow,
-        flex: inPlan && flex,
+        flex,
+        flexNight,
         meal,
-        label: inPlan
-          ? `Jan ${dayNum}`
-          : d.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+        label: d.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
       });
     }
     return days;
@@ -559,12 +594,15 @@
     if (miniEl) {
       miniEl.innerHTML = "";
       days.forEach((day) => {
-        const el = document.createElement("div");
+        const el = document.createElement("button");
+        el.type = "button";
         const dowShort = (day.dow || "").slice(0, 3).toUpperCase();
         const isToday = day.date && sameCalendarDay(day.date, today);
         el.className =
           "mini-day" + (day.flex ? " flex" : "") + (isToday ? " hot" : "");
+        el.title = `Set dinner for ${day.dow}`;
         el.innerHTML = `<b>${dowShort}</b>${abbrevMeal(day.meal, day.flex)}`;
+        el.addEventListener("click", () => openDayForDate(day.date, day.meal || ""));
         miniEl.appendChild(el);
       });
     }
@@ -633,6 +671,16 @@
     days.forEach((day) => {
       const card = document.createElement("article");
       card.className = "week-day-card" + (day.flex ? " flex-night" : "");
+      card.setAttribute("role", "button");
+      card.tabIndex = 0;
+      const openPicker = () => openDayForDate(day.date, day.meal || "");
+      card.addEventListener("click", openPicker);
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openPicker();
+        }
+      });
       const catalog = day.meal ? findCatalog(day.meal) : null;
       const imgSrc = day.meal ? mealImage(day.meal, catalog) : DEFAULT_MEAL_IMG;
       let detailHtml = "";
@@ -653,16 +701,50 @@
         const seasonBlock = `<aside class="seasonings"><span class="season-label">Seasoning</span><p>${seasonText}</p>${hpNote}</aside>`;
         detailHtml = `<div class="meal-detail-row">${ingList || ""}${seasonBlock}</div>`;
       }
-      const title = day.flex ? "Flex night" : day.meal || "Nothing planned";
+      const title = day.flex
+        ? "Flex night"
+        : day.meal
+          ? day.meal
+          : day.flexNight
+            ? "Flex night — tap to plan"
+            : "Tap to plan dinner";
       card.innerHTML = `
         <img src="${imgSrc}" alt="" loading="lazy" referrerpolicy="no-referrer" />
         <div class="body">
           <div class="dow">${day.dow} · ${day.label}</div>
           <h3>${title}</h3>
           ${day.flex ? `<p class="hint">${flexLabel}</p>` : detailHtml}
+          <p class="week-change-hint">Tap to change</p>
         </div>`;
       daysEl.appendChild(card);
     });
+  }
+
+  let editingDate = null;
+
+  function openDayForDate(date, current) {
+    editingDate = new Date(date);
+    editingDate.setHours(12, 0, 0, 0);
+    const title = editingDate.toLocaleDateString("en-US", {
+      weekday: "long",
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    });
+    document.getElementById("day-dialog-title").textContent = title;
+    fillMealSelect();
+    daySelect.value =
+      current && [...daySelect.options].some((o) => o.value === current) ? current : "";
+    dayCustom.value = current && !daySelect.value ? current : "";
+    if (typeof dayDialog.showModal === "function") {
+      dayDialog.showModal();
+    } else {
+      const pick = prompt(`${title} dinner:\n(leave blank to clear)`, current || "");
+      if (pick === null) return;
+      setMealForDate(editingDate, pick);
+      renderCalendar();
+      renderWeekPanel();
+    }
   }
 
   document.getElementById("btn-refresh-week").addEventListener("click", renderWeekPanel);
@@ -674,13 +756,11 @@
 
   // --- Calendar ---
   const calendarEl = document.getElementById("calendar");
-  let editingDay = null;
   const dayDialog = document.getElementById("day-dialog");
   const daySelect = document.getElementById("day-meal-select");
   const dayCustom = document.getElementById("day-meal-custom");
 
   function renderCalendar() {
-    const plan = getPlan();
     const year = PLAN_YEAR;
     const month = PLAN_MONTH;
     const daysInMonth = 31;
@@ -688,18 +768,17 @@
     calendarEl.innerHTML = "";
     for (let d = 1; d <= daysInMonth; d++) {
       const date = new Date(year, month, d);
+      date.setHours(12, 0, 0, 0);
       const dow = date.toLocaleDateString("en-US", { weekday: "short" });
-      const flex = isFlexWeekday(year, month, d);
-      const meal = flex ? "" : plan[String(d)] || "";
+      const flexNight = isFlexWeekday(year, month, d);
+      const meal = getMealForDate(date);
+      const flex = flexNight && !meal;
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "day-cell" + (flex ? " flex-day" : meal ? "" : " empty");
       const label = flex ? flexLabel : meal || "Tap to plan";
       btn.innerHTML = `<div class="date">Jan ${d} · ${dow}</div><div class="meal">${label}</div>`;
-      btn.addEventListener("click", () => {
-        if (flex) return;
-        openDay(d, plan[String(d)] || "");
-      });
+      btn.addEventListener("click", () => openDayForDate(date, meal || ""));
       calendarEl.appendChild(btn);
     }
   }
@@ -707,7 +786,8 @@
   function fillMealSelect() {
     const liked = getLiked().map(displayNameForKey);
     const seeds = window.MEALBOX_SEED.january2027.map((m) => m.name);
-    const names = [...new Set([...liked, ...seeds])].sort();
+    const board = listRecipeKeys().map(displayNameForKey);
+    const names = [...new Set([...liked, ...seeds, ...board])].sort();
     daySelect.innerHTML = '<option value="">— pick idea —</option>';
     names.forEach((n) => {
       const opt = document.createElement("option");
@@ -717,41 +797,21 @@
     });
   }
 
-  function openDay(day, current) {
-    editingDay = day;
-    document.getElementById("day-dialog-title").textContent = `Jan ${day}, 2027`;
-    fillMealSelect();
-    daySelect.value = current && [...daySelect.options].some((o) => o.value === current) ? current : "";
-    dayCustom.value = current && !daySelect.value ? current : "";
-    if (typeof dayDialog.showModal === "function") {
-      dayDialog.showModal();
-    } else {
-      const pick = prompt(`Jan ${day} dinner:\n(leave blank to clear)`, current || "");
-      if (pick === null) return;
-      const plan = getPlan();
-      if (pick.trim()) plan[String(day)] = pick.trim();
-      else delete plan[String(day)];
-      setPlan(plan);
-      renderCalendar();
-    }
-  }
-
   document.getElementById("day-form").addEventListener("submit", (e) => {
     e.preventDefault();
+    if (!editingDate) return;
     const name = dayCustom.value.trim() || daySelect.value;
-    const plan = getPlan();
-    if (name) plan[String(editingDay)] = name;
-    else delete plan[String(editingDay)];
-    setPlan(plan);
+    setMealForDate(editingDate, name);
     renderCalendar();
+    renderWeekPanel();
     dayDialog.close();
   });
 
   document.getElementById("day-clear").addEventListener("click", () => {
-    const plan = getPlan();
-    delete plan[String(editingDay)];
-    setPlan(plan);
+    if (!editingDate) return;
+    setMealForDate(editingDate, "");
     renderCalendar();
+    renderWeekPanel();
     dayDialog.close();
   });
 
@@ -771,6 +831,7 @@
     if (confirm("Clear all meals for January?")) {
       setPlan({});
       renderCalendar();
+      renderWeekPanel();
     }
   });
 
@@ -887,16 +948,15 @@
 
   // --- Shopping list ---
   function mealsForWeek(startDate) {
-    const plan = getPlan();
     const out = [];
     const start = new Date(startDate);
+    start.setHours(12, 0, 0, 0);
     for (let i = 0; i < 7; i++) {
       const d = new Date(start);
       d.setDate(start.getDate() + i);
-      if (d.getMonth() === 0 && d.getFullYear() === 2027) {
-        const meal = plan[String(d.getDate())];
-        if (meal) out.push(meal);
-      }
+      d.setHours(12, 0, 0, 0);
+      const meal = getMealForDate(d);
+      if (meal) out.push(meal);
     }
     return out;
   }

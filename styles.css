@@ -402,9 +402,16 @@ button.tile:hover {
   background: var(--bg);
   font-size: 0.62rem;
   font-weight: 700;
-  border: none;
+  border: 1px solid transparent;
   color: inherit;
-  cursor: default;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.days-mini .mini-day:hover {
+  background: rgba(200, 245, 66, 0.1);
+  border-color: rgba(200, 245, 66, 0.35);
 }
 
 .days-mini .mini-day b {
@@ -808,6 +815,21 @@ dialog menu { display: flex; justify-content: flex-end; gap: 0.5rem; padding: 0;
   border: 1px solid var(--border);
   border-radius: 14px;
   overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.week-day-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px rgba(200, 245, 66, 0.2);
+}
+
+.week-change-hint {
+  margin: 0.5rem 0 0;
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 
 .week-day-card.flex-night {
