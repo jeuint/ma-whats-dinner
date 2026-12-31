@@ -1,4 +1,4 @@
-const CACHE_NAME = "ma-whats-dinner-v29";
+const CACHE_NAME = "ma-whats-dinner-v30";
 const BASE = new URL("./", self.location);
 
 const ASSET_FILES = [
@@ -23,6 +23,11 @@ const NETWORK_FIRST_LEAVES = new Set([
   "index.html",
   "styles.css",
   "app.js",
+  "data-seed.js",
+  "recipes-extra.js",
+  "recipes-batch2.js",
+  "food-photos.js",
+  "sw.js",
   "manifest.webmanifest",
 ]);
 

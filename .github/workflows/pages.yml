@@ -1,5 +1,6 @@
 name: Deploy GitHub Pages
 
+# Every push to main publishes https://jeuint.github.io/ma-whats-dinner/ (no manual deploy).
 on:
   push:
     branches: [main]

@@ -1,9 +1,9 @@
 /* eslint-disable no-unused-vars */
 window.MEALBOX_SEED = {
-  planVersion: 3,
+  planVersion: 4,
   flexLabel: "Flex night — leftovers, takeout, or fend for yourself",
   january2027: [
-    { day: 3, name: "Carne asada tacos + lime rice", mins: 30 },
+    { day: 3, name: "Orange glazed chicken + rice", mins: 30 },
     { day: 4, name: "Butter chicken + rice", mins: 20 },
     { day: 5, name: "One-pot cheeseburger pasta", mins: 30 },
     { day: 6, name: "Baked ziti + garlic bread", mins: 35 },
