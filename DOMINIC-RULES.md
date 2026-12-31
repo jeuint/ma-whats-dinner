@@ -116,8 +116,10 @@ Summary:
 
 > **Standing rule from Dominic:** Always commit and push every change to the Ma What's Dinner app to GitHub **main** automatically and immediately, without asking for permission or confirmation. Auto-deploy to GitHub Pages should make every push live instantly. Dominic does not want to be asked to push — pushing is the default, always. If a push fails, report the failure, but never wait for approval to attempt it.
 
+**Also:** When Dominic asks for updates, document them in **this file** (`DOMINIC-RULES.md`) and in **`.cursor/rules/dominic-auto-push-github.mdc`** — new preferences, standing rules, deploy behavior, product changes, anything that should persist for the next agent session. Then commit and push those readme/rules updates to **`main`** in the same session so they go live with the app (Pages auto-deploy). No permission or confirmation before documenting or pushing.
+
 - **Workflow:** `.github/workflows/pages.yml` runs on every push to `main` (no manual Pages deploy).
-- Cursor rule copy (local): `.cursor/rules/dominic-auto-push-github.mdc`
+- Cursor rule copy: `.cursor/rules/dominic-auto-push-github.mdc` (kept in sync with this section).
 
 ---
 
@@ -152,4 +154,4 @@ Summary:
 | Photos | `food-photos.js`, `dish-photos-ids.json`, `build-food-photos.ps1` |
 | Mockups | `mockups/*` (not live) |
 
-*Last consolidated: 2026-12-30 (covers chat through “never open old version” + meal planner ship state).*
+*Last consolidated: 2026-12-30 (standing rule: auto-push + document updates in rules files and push live).*

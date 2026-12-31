@@ -3,7 +3,9 @@ Desktop.ini
 .DS_Store
 *.zip
 .tools/
-.cursor/
+.cursor/*
+!.cursor/rules/
+!.cursor/rules/dominic-auto-push-github.mdc
 pexels-title-audit.csv
 pexels-fetch-results.json
 pexels-unique-ids.txt
