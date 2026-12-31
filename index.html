@@ -9,22 +9,13 @@
   <meta name="apple-mobile-web-app-title" content="Ma What's Dinner" />
   <meta name="description" content="Weekly dinners, recipes, grocery lists, and a new joke every day." />
   <title>Ma What's Dinner</title>
-  <link rel="manifest" href="manifest.webmanifest?v=22" />
+  <link rel="manifest" href="manifest.webmanifest?v=24" />
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icons/icon.svg" />
-  <link rel="stylesheet" href="styles.css?v=22" />
+  <link rel="stylesheet" href="styles.css?v=24" />
 </head>
 <body>
   <header class="top top-headliner">
-    <div class="profile-corner header-corner-left">
-      <button type="button" id="btn-profile" class="profile-trigger" aria-haspopup="dialog" aria-controls="profile-dialog">
-        <span class="profile-avatar" id="profile-avatar" aria-hidden="true">🍽️</span>
-        <span class="profile-label">
-          <span class="profile-viewing">Viewing</span>
-          <span class="profile-name" id="profile-active-name">Family</span>
-        </span>
-      </button>
-    </div>
     <div class="header-actions header-corner">
       <button type="button" id="btn-install-pwa" class="secondary install-btn" hidden>Install app</button>
       <label class="zip-row">ZIP <input type="text" id="zip" value="92021" maxlength="5" /></label>
@@ -38,6 +29,7 @@
   <nav class="tabs bento-tabs" role="tablist">
     <button type="button" class="tab active" data-tab="week">This week</button>
     <button type="button" class="tab" data-tab="plan">Month plan</button>
+    <button type="button" class="tab tab-tastes" data-tab="tastes">Our tastes</button>
     <button type="button" class="tab" data-tab="ideas">Sounds good</button>
     <button type="button" class="tab tab-rich" data-tab="rich">Rich shit</button>
     <button type="button" class="tab" data-tab="shop">Grocery &amp; prices</button>
@@ -49,6 +41,7 @@
       <div class="toolbar week-toolbar bento-bar">
         <label>Week starting <input type="date" id="week-start" /></label>
         <button type="button" id="btn-refresh-week" class="secondary">Refresh</button>
+        <button type="button" class="secondary bento-jump" data-tab="tastes">Our tastes</button>
       </div>
       <p class="hint bento-hint"><strong>Tap any day</strong> to pick dinner — everyone sees the same week · Fri/Sat flex until you plan something</p>
       <div id="week-shopping" class="tile tile-grocery week-shopping week-shopping-top"></div>
@@ -96,11 +89,42 @@
       </div>
     </section>
 
+    <section id="panel-tastes" class="panel">
+      <div class="panel-sheet tile">
+        <form id="house-tastes-form" class="family-tastes-card">
+          <h2>What we like to eat</h2>
+          <p class="hint">Comma-separated words are fine. These prefs sort and filter meal pickers and <strong>Sounds good</strong> for everyone on this device.</p>
+          <p id="tastes-saved-toast" class="tastes-saved-toast" hidden>Saved — suggestions updated.</p>
+          <div class="tastes-grid">
+            <label>Want these foods <input type="text" id="taste-want-foods" placeholder="ziti, orange chicken, steak tacos" /></label>
+            <label>Like cuisines <input type="text" id="taste-like-cuisines" placeholder="mexican, asian, italian" /></label>
+            <label>Dislike cuisines <input type="text" id="taste-dislike-cuisines" placeholder="indian" /></label>
+            <label>Like ingredients <input type="text" id="taste-like-ingredients" placeholder="chicken, beef, rice" /></label>
+            <label>Dislike ingredients <input type="text" id="taste-dislike-ingredients" placeholder="coconut, pork" /></label>
+            <label>Like meal types <input type="text" id="taste-like-types" placeholder="tacos, pasta, bowls" /></label>
+            <label>Dislike meal types <input type="text" id="taste-dislike-types" placeholder="soup" /></label>
+            <label>Spice comfort
+              <select id="taste-spice-max">
+                <option value="any">Any heat</option>
+                <option value="medium">Medium max</option>
+                <option value="mild">Mild only</option>
+              </select>
+            </label>
+            <label class="taste-hide-row">
+              <input type="checkbox" id="taste-hide-disliked" checked />
+              Hide strong dislikes from pickers (vs. just sorting lower)
+            </label>
+          </div>
+          <button type="submit">Save tastes</button>
+        </form>
+      </div>
+    </section>
+
     <section id="panel-ideas" class="panel">
       <div class="panel-sheet tile">
       <div class="ideas-intro card">
         <h2>Pick what sounds good</h2>
-        <p class="hint">We wrote the recipe—you just tap <strong>Sounds good</strong> or open a card for the full steps. No beans · no fish · no mustard · no mushrooms · no onion (green onion OK).</p>
+        <p class="hint">We wrote the recipe—you just tap <strong>Sounds good</strong> or open a card for the full steps. Ranked using <button type="button" class="linkish bento-jump" data-tab="tastes">Our tastes</button>. No beans · no fish · no mustard · no mushrooms · no onion (green onion OK).</p>
         <label class="mood-label">I'm craving…
           <input type="text" id="recipe-mood" placeholder="e.g. tacos, pasta, something quick" />
         </label>
@@ -167,30 +191,6 @@
         </thead>
         <tbody></tbody>
       </table>
-      <form id="family-tastes-form" class="card family-tastes-card">
-        <h2>What this family likes</h2>
-        <p class="hint">One shared taste profile per family account. Pickers and Sounds good boost likes and hide or push down dislikes (comma-separated words).</p>
-        <div class="tastes-grid">
-          <label>Like cuisines <input type="text" id="taste-like-cuisines" placeholder="mexican, asian, italian" /></label>
-          <label>Dislike cuisines <input type="text" id="taste-dislike-cuisines" placeholder="indian" /></label>
-          <label>Like ingredients <input type="text" id="taste-like-ingredients" placeholder="chicken, beef, rice" /></label>
-          <label>Dislike ingredients <input type="text" id="taste-dislike-ingredients" placeholder="coconut, pork" /></label>
-          <label>Like meal types <input type="text" id="taste-like-types" placeholder="tacos, pasta, bowls" /></label>
-          <label>Dislike meal types <input type="text" id="taste-dislike-types" placeholder="soup" /></label>
-          <label>Spice comfort
-            <select id="taste-spice-max">
-              <option value="any">Any heat</option>
-              <option value="medium">Medium max</option>
-              <option value="mild">Mild only</option>
-            </select>
-          </label>
-          <label class="taste-hide-row">
-            <input type="checkbox" id="taste-hide-disliked" checked />
-            Hide strong dislikes from pickers (vs. just sorting lower)
-          </label>
-        </div>
-        <button type="submit" class="secondary">Save family tastes</button>
-      </form>
       <div class="card share-card">
         <h2>Share with someone else</h2>
         <p class="hint">Each device keeps its own data in the browser. <strong>Download my backup</strong> sends a small JSON file you can text or email; the other person uses <strong>Import backup</strong> after opening the app.</p>
@@ -228,51 +228,6 @@
     </form>
   </dialog>
 
-  <dialog id="profile-dialog" class="profile-dialog">
-    <form method="dialog" id="profile-form">
-      <h3>Who&apos;s watching?</h3>
-      <p class="hint profile-dialog-hint">This family shares one dinner plan. Switch profile for personal highlights — only the owner manages who&apos;s on the account.</p>
-      <section class="family-account-bar tile" id="family-account-bar">
-        <h4>Family account</h4>
-        <p class="hint" id="family-active-label"></p>
-        <div id="family-switcher" class="family-switcher"></div>
-        <div class="owner-only family-account-tools" id="family-account-tools" hidden>
-          <button type="button" id="family-new" class="secondary">New family account</button>
-        </div>
-      </section>
-      <section class="profile-owner-admin tile" id="profile-owner-admin" hidden>
-        <h4>Members on this account <span class="member-count" id="profile-member-count"></span></h4>
-        <p class="hint">As owner you can add or remove people. Members can use the shared plan but not change membership.</p>
-        <ul id="profile-member-list" class="profile-member-list"></ul>
-        <button type="button" id="profile-add-member" class="secondary">Add person</button>
-      </section>
-      <h4 class="profile-switch-heading">Switch profile</h4>
-      <div id="profile-list" class="profile-list" role="list"></div>
-      <div class="profile-edit tile" id="profile-edit-panel">
-        <h4>Edit profile</h4>
-        <label>Name <input type="text" id="profile-name-input" maxlength="24" autocomplete="nickname" /></label>
-        <label>Avatar
-          <select id="profile-emoji-input"></select>
-        </label>
-        <label>Color <input type="color" id="profile-color-input" value="#c8f542" /></label>
-        <label>Favorite meals <span class="label-hint">(highlights on the shared plan)</span>
-          <textarea id="profile-favorites-input" rows="2" placeholder="butter chicken, tacos, baked ziti"></textarea>
-        </label>
-        <label>Avoid / diet notes <span class="label-hint">(warns if a planned meal might match)</span>
-          <textarea id="profile-avoid-input" rows="2" placeholder="dairy, nuts, spicy"></textarea>
-        </label>
-        <label class="profile-filter-row">
-          <input type="checkbox" id="profile-filter-favorites" />
-          On Sounds good, show only my favorites
-        </label>
-      </div>
-      <menu class="profile-menu-actions">
-        <button type="button" id="profile-save" class="secondary">Save my profile</button>
-        <button type="submit" value="close">Done</button>
-      </menu>
-    </form>
-  </dialog>
-
   <dialog id="estimate-dialog">
     <form method="dialog">
       <h3 id="estimate-title">Price estimate</h3>
@@ -282,13 +237,13 @@
     </form>
   </dialog>
 
-  <script src="family-account.js?v=22"></script>
-  <script src="data-seed.js?v=22"></script>
-  <script src="recipe-details.js?v=22"></script>
-  <script src="recipes-extra.js?v=22"></script>
-  <script src="rich-dinners.js?v=22"></script>
-  <script src="food-photos.js?v=22"></script>
-  <script src="protein-boosts.js?v=22"></script>
-  <script src="app.js?v=22"></script>
+  <script src="meal-tastes.js?v=24"></script>
+  <script src="data-seed.js?v=24"></script>
+  <script src="recipe-details.js?v=24"></script>
+  <script src="recipes-extra.js?v=24"></script>
+  <script src="rich-dinners.js?v=24"></script>
+  <script src="food-photos.js?v=24"></script>
+  <script src="protein-boosts.js?v=24"></script>
+  <script src="app.js?v=24"></script>
 </body>
 </html>

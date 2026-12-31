@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Neon Bento — mockup</title>
+  <link rel="stylesheet" href="mockup-shared.css" />
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --panel: #141b24;
+      --lime: #c8f542;
+      --cyan: #5eead4;
+      --hot: #ff6b4a;
+      --text: #e8eef5;
+      --muted: #7a8a9e;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 1.25rem 1rem 2rem;
+      font-family: "Segoe UI", system-ui, sans-serif;
+    }
+    .top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .top h1 {
+      margin: 0;
+      font-size: clamp(1.75rem, 5vw, 2.5rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .top h1 em {
+      font-style: normal;
+      color: var(--lime);
+    }
+    .top .meta { font-size: 0.85rem; color: var(--muted); max-width: 14rem; line-height: 1.4; }
+    .tabs {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+    .tabs span {
+      padding: 0.4rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid #1f2936;
+    }
+    .tabs span.live {
+      background: var(--lime);
+      color: #0b0f14;
+      border-color: transparent;
+    }
+    .bento {
+      display: grid;
+      gap: 0.75rem;
+      grid-template-columns: repeat(12, 1fr);
+      grid-auto-rows: minmax(100px, auto);
+      max-width: 1100px;
+    }
+    .tile {
+      background: var(--panel);
+      border-radius: 20px;
+      border: 1px solid #1f2936;
+      padding: 1rem 1.1rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .tile::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--lime), var(--cyan));
+      opacity: 0;
+    }
+    .tile.accent::before { opacity: 1; }
+    .tile h2 {
+      margin: 0 0 0.5rem;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .tile-week { grid-column: span 7; grid-row: span 2; }
+    .tile-photo { grid-column: span 5; grid-row: span 2; padding: 0; min-height: 220px; }
+    .tile-photo .cover {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+    }
+    .tile-photo .overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(200,245,66,0.25), transparent 50%);
+    }
+    .tile-photo .caption {
+      position: absolute;
+      bottom: 1rem;
+      left: 1rem;
+      right: 1rem;
+      font-weight: 800;
+      font-size: 1.25rem;
+    }
+    .tile-grocery { grid-column: span 4; }
+    .tile-rich { grid-column: span 4; background: linear-gradient(160deg, #2a1810, var(--panel)); border-color: #4a3020; }
+    .tile-month { grid-column: span 4; }
+    .tile-stats { grid-column: span 12; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; padding: 0; background: transparent; border: none; }
+    .stat {
+      background: var(--panel);
+      border-radius: 16px;
+      padding: 1rem;
+      border: 1px solid #1f2936;
+    }
+    .stat strong { display: block; font-size: 1.75rem; font-weight: 900; color: var(--cyan); }
+    .stat span { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .days-mini {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.35rem;
+    }
+    .days-mini div {
+      text-align: center;
+      padding: 0.5rem 0.25rem;
+      border-radius: 12px;
+      background: #0b0f14;
+      font-size: 0.65rem;
+      font-weight: 700;
+    }
+    .days-mini div b { display: block; font-size: 0.55rem; color: var(--muted); margin-bottom: 0.2rem; }
+    .days-mini div.hot { box-shadow: inset 0 0 0 2px var(--hot); color: var(--hot); }
+    .days-mini div.flex { box-shadow: inset 0 0 0 2px var(--lime); color: var(--lime); }
+    .list-lines { margin: 0; padding: 0; list-style: none; font-size: 0.88rem; line-height: 1.65; }
+    .list-lines li { display: flex; justify-content: space-between; border-bottom: 1px dashed #243040; padding: 0.2rem 0; }
+    .rich-title { font-size: 1.1rem; font-weight: 800; margin: 0.25rem 0; color: #f5d0a8; }
+    .month-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.35rem;
+    }
+    .month-grid i {
+      font-style: normal;
+      display: block;
+      height: 28px;
+      border-radius: 6px;
+      background: #0b0f14;
+      font-size: 0.65rem;
+      line-height: 28px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .month-grid i.on { background: var(--cyan); color: #0b0f14; font-weight: 800; }
+    @media (max-width: 800px) {
+      .tile-week, .tile-photo, .tile-grocery, .tile-rich, .tile-month { grid-column: span 12; }
+      .tile-stats { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="mockup-banner">Mockup: Neon Bento — <a href="index.html">hub</a></div>
+
+  <header class="top">
+    <div>
+      <h1>Kitchen <em>OS</em></h1>
+      <p class="meta">Week · grocery · flex rules on one asymmetric board. No tabs — tiles are the navigation.</p>
+    </div>
+    <div class="tabs">
+      <span class="live">Live week</span>
+      <span>Sounds good</span>
+      <span>Price book</span>
+    </div>
+  </header>
+
+  <div class="bento">
+    <section class="tile tile-week accent">
+      <h2>This week</h2>
+      <div class="days-mini">
+        <div><b>MON</b>Chkn</div>
+        <div class="hot"><b>TUE</b>Tacos</div>
+        <div><b>WED</b>Salm</div>
+        <div><b>THU</b>Sheet</div>
+        <div class="flex"><b>FRI</b>Flex</div>
+        <div class="flex"><b>SAT</b>Duck</div>
+        <div><b>SUN</b>Roast</div>
+      </div>
+      <p style="margin:1rem 0 0;font-size:0.85rem;color:var(--muted);">Drag any Sounds Good card onto a day · ziti warns at 2×/month</p>
+    </section>
+
+    <section class="tile tile-photo">
+      <div class="cover" style="background-image:url('https://images.pexels.com/photos/2087740/pexels-photo-2087740.jpeg?auto=compress&cs=tinysrgb&w=800');"></div>
+      <div class="overlay"></div>
+      <p class="caption">Tonight: beef tacos · no onion</p>
+    </section>
+
+    <section class="tile tile-grocery">
+      <h2>Grocery & prices</h2>
+      <ul class="list-lines">
+        <li><span>Ground beef</span><span>$6.99</span></li>
+        <li><span>Tortillas</span><span>$2.49</span></li>
+        <li><span>Limes ×6</span><span>$1.99</span></li>
+        <li><span>Shredded cheese</span><span>$3.79</span></li>
+      </ul>
+    </section>
+
+    <section class="tile tile-rich">
+      <h2>Rich shit</h2>
+      <p class="rich-title">Cherry duck · $186</p>
+      <p style="margin:0;font-size:0.82rem;color:var(--muted);">Saturday slot · under $250 guardrail</p>
+    </section>
+
+    <section class="tile tile-month">
+      <h2>Month plan</h2>
+      <div class="month-grid">
+        <i class="on">W1</i><i>W2</i><i>W3</i><i>W4</i>
+        <i class="on">W5</i><i>W6</i><i>W7</i><i>W8</i>
+        <i>W9</i><i class="on">W10</i><i>W11</i><i>W12</i>
+      </div>
+    </section>
+
+    <section class="tile tile-stats">
+      <div class="stat"><strong>75+</strong><span>Sounds good</span></div>
+      <div class="stat"><strong>12</strong><span>Rich dinners</span></div>
+      <div class="stat"><strong>$118</strong><span>Week est.</span></div>
+      <div class="stat"><strong>0</strong><span>Bean violations</span></div>
+    </section>
+  </div>
+</body>
+</html>

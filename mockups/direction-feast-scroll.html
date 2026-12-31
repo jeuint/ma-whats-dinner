@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Feast Scroll — mockup</title>
+  <link rel="stylesheet" href="mockup-shared.css" />
+  <style>
+    :root {
+      --ink: #1c1209;
+      --cream: #fff9f0;
+      --orange: #e85d04;
+      --glass: rgba(255, 255, 255, 0.72);
+    }
+    body {
+      background: var(--cream);
+      color: var(--ink);
+      min-height: 100vh;
+      padding-bottom: 6rem;
+    }
+    .hero {
+      position: relative;
+      min-height: 72vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 2rem 1.25rem 2.5rem;
+      color: #fff;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url("https://images.pexels.com/photos/376464/food-plate-restaurant-eating.jpg?auto=compress&cs=tinysrgb&w=1200") center/cover;
+      transform: scale(1.05);
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(28,18,9,0.88) 75%);
+    }
+    .hero > * { position: relative; z-index: 1; }
+    .hero-kicker {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      font-weight: 700;
+      opacity: 0.85;
+    }
+    .hero h1 {
+      margin: 0.35rem 0 0.5rem;
+      font-size: clamp(2.5rem, 10vw, 4rem);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 0.95;
+    }
+    .hero p { margin: 0; max-width: 22rem; font-size: 1.05rem; line-height: 1.4; opacity: 0.9; }
+    .hero-actions {
+      display: flex;
+      gap: 0.65rem;
+      margin-top: 1.35rem;
+      flex-wrap: wrap;
+    }
+    .hero-actions button {
+      border: none;
+      padding: 0.75rem 1.25rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .btn-solid { background: var(--orange); color: #fff; }
+    .btn-ghost { background: rgba(255,255,255,0.2); color: #fff; backdrop-filter: blur(8px); }
+    .today-chip {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: var(--glass);
+      color: var(--ink);
+      padding: 0.5rem 0.85rem;
+      border-radius: 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      backdrop-filter: blur(12px);
+    }
+    .lanes { padding: 0 0 1rem; }
+    .lane {
+      margin-top: 1.75rem;
+      padding-left: 1.25rem;
+    }
+    .lane header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding-right: 1.25rem;
+      margin-bottom: 0.85rem;
+    }
+    .lane header h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .lane header a { font-size: 0.85rem; color: var(--orange); font-weight: 600; text-decoration: none; }
+    .scroll-row {
+      display: flex;
+      gap: 0.85rem;
+      overflow-x: auto;
+      padding-right: 1.25rem;
+      padding-bottom: 0.25rem;
+      scroll-snap-type: x mandatory;
+    }
+    .story-card {
+      flex: 0 0 min(78vw, 280px);
+      scroll-snap-align: center;
+      border-radius: 28px;
+      overflow: hidden;
+      position: relative;
+      aspect-ratio: 3/4;
+      box-shadow: 0 24px 50px rgba(28,18,9,0.15);
+    }
+    .story-card .bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+    }
+    .story-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, rgba(0,0,0,0.75) 0%, transparent 55%);
+    }
+    .story-card .label {
+      position: absolute;
+      bottom: 1rem;
+      left: 1rem;
+      right: 1rem;
+      z-index: 1;
+      color: #fff;
+    }
+    .story-card .label strong { display: block; font-size: 1.15rem; }
+    .story-card .label span { font-size: 0.8rem; opacity: 0.85; }
+    .story-card.tall { flex-basis: min(85vw, 320px); aspect-ratio: 2/3; }
+    .week-orbit {
+      margin: 2rem 1.25rem 0;
+      background: #fff;
+      border-radius: 32px;
+      padding: 1.25rem;
+      box-shadow: 0 16px 40px rgba(28,18,9,0.08);
+    }
+    .week-orbit h3 {
+      margin: 0 0 1rem;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      opacity: 0.5;
+    }
+    .orbit-ring {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.35rem;
+      text-align: center;
+    }
+    .orbit-ring button {
+      border: none;
+      background: var(--cream);
+      border-radius: 16px;
+      padding: 0.65rem 0.25rem;
+      font-size: 0.65rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .orbit-ring button span {
+      display: block;
+      font-size: 1.25rem;
+      margin-bottom: 0.15rem;
+    }
+    .orbit-ring button.active {
+      background: var(--orange);
+      color: #fff;
+      transform: scale(1.05);
+    }
+    .float-nav {
+      position: fixed;
+      bottom: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 0.25rem;
+      padding: 0.45rem;
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      border-radius: 999px;
+      box-shadow: 0 12px 40px rgba(28,18,9,0.2);
+      border: 1px solid rgba(255,255,255,0.5);
+      z-index: 50;
+      max-width: calc(100% - 2rem);
+      overflow-x: auto;
+    }
+    .float-nav button {
+      border: none;
+      background: transparent;
+      padding: 0.55rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      color: var(--ink);
+      opacity: 0.55;
+    }
+    .float-nav button.on {
+      background: var(--ink);
+      color: #fff;
+      opacity: 1;
+    }
+    .price-pill {
+      margin: 1.25rem 1.25rem 0;
+      padding: 1rem 1.15rem;
+      border-radius: 20px;
+      background: linear-gradient(120deg, #fef3c7, #ffedd5);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+    .price-pill small { display: block; font-weight: 500; opacity: 0.65; font-size: 0.75rem; }
+  </style>
+</head>
+<body>
+  <div class="mockup-banner">Mockup: Feast Scroll — <a href="index.html">hub</a></div>
+
+  <section class="hero">
+    <div class="today-chip">Tue · Beef tacos</div>
+    <p class="hero-kicker">Ma what's dinner</p>
+    <h1>Crave<br>first.</h1>
+    <p>Plan later. Swipe dinners like stories, then orbit the week in one thumb arc.</p>
+    <div class="hero-actions">
+      <button class="btn-solid">Shuffle sounds good</button>
+      <button class="btn-ghost">Grocery · $47 left</button>
+    </div>
+  </section>
+
+  <div class="lanes">
+    <section class="lane">
+      <header>
+        <h2>Sounds good</h2>
+        <a href="#">See all 75+</a>
+      </header>
+      <div class="scroll-row">
+        <article class="story-card tall">
+          <div class="bg" style="background-image:url('https://images.pexels.com/photos/2474661/pexels-photo-2474661.jpeg?auto=compress&cs=tinysrgb&w=600');"></div>
+          <div class="label"><strong>Bulgogi bowls</strong><span>green onion · no beans</span></div>
+        </article>
+        <article class="story-card">
+          <div class="bg" style="background-image:url('https://images.pexels.com/photos/1435904/pexels-photo-1435904.jpeg?auto=compress&cs=tinysrgb&w=600');"></div>
+          <div class="label"><strong>Baked ziti</strong><span>cap 2×/mo</span></div>
+        </article>
+        <article class="story-card">
+          <div class="bg" style="background-image:url('https://images.pexels.com/photos/406152/pexels-photo-406152.jpeg?auto=compress&cs=tinysrgb&w=600');"></div>
+          <div class="label"><strong>Chicken parm</strong><span>kid veto: no mushrooms</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="lane">
+      <header>
+        <h2>Rich shit</h2>
+        <a href="#">12 under $250</a>
+      </header>
+      <div class="scroll-row">
+        <article class="story-card">
+          <div class="bg" style="background-image:url('https://images.pexels.com/photos/2132840/pexels-photo-2132840.jpeg?auto=compress&cs=tinysrgb&w=600');"></div>
+          <div class="label"><strong>Duck & cherries</strong><span>~$186 book price</span></div>
+        </article>
+        <article class="story-card">
+          <div class="bg" style="background-image:url('https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?auto=compress&cs=tinysrgb&w=600');"></div>
+          <div class="label"><strong>Lobster thermidor</strong><span>splurge Saturday</span></div>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <div class="week-orbit">
+    <h3>This week — orbit</h3>
+    <div class="orbit-ring">
+      <button><span>🍗</span>Mon</button>
+      <button class="active"><span>🌮</span>Tue</button>
+      <button><span>🐟</span>Wed</button>
+      <button><span>🥔</span>Thu</button>
+      <button><span>🍕</span>Fri</button>
+      <button><span>✨</span>Sat</button>
+      <button><span>🥩</span>Sun</button>
+    </div>
+  </div>
+
+  <div class="price-pill">
+    <div>
+      <small>Grocery & prices</small>
+      18 items · Ralphs est.
+    </div>
+    <span>$112.40</span>
+  </div>
+
+  <nav class="float-nav" aria-label="Main">
+    <button class="on">Home</button>
+    <button>Week</button>
+    <button>Month</button>
+    <button>Shop</button>
+    <button>Prices</button>
+  </nav>
+</body>
+</html>

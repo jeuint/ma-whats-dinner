@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Warm Desk — mockup</title>
+  <link rel="stylesheet" href="mockup-shared.css" />
+  <style>
+    :root {
+      --canvas: #faf7f2;
+      --paper: #ffffff;
+      --sidebar: #2c241f;
+      --sidebar-text: #f0ebe4;
+      --accent: #c43c2e;
+      --accent-soft: #fde8e4;
+      --muted: #6b5f56;
+      --border: rgba(44, 36, 31, 0.08);
+      --shadow: 0 12px 40px rgba(44, 36, 31, 0.06);
+    }
+    body {
+      background: var(--canvas);
+      color: #2c241f;
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      grid-template-rows: auto 1fr;
+    }
+    .mockup-banner { grid-column: 1 / -1; }
+    @media (max-width: 900px) {
+      body { grid-template-columns: 1fr; }
+      .sidebar { grid-column: 1; position: relative !important; height: auto !important; }
+      .sidebar nav { display: flex; flex-wrap: wrap; gap: 0.35rem; padding: 0.75rem; }
+      .sidebar nav button { flex: 1 1 auto; min-width: 7rem; }
+    }
+    .sidebar {
+      grid-row: 1 / -1;
+      background: var(--sidebar);
+      color: var(--sidebar-text);
+      padding: 1.75rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .brand {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .brand span { color: #f4a582; display: block; font-size: 0.85rem; font-weight: 500; opacity: 0.85; }
+    .sidebar nav { display: flex; flex-direction: column; gap: 0.35rem; }
+    .sidebar nav button {
+      text-align: left;
+      border: none;
+      background: transparent;
+      color: var(--sidebar-text);
+      padding: 0.65rem 0.85rem;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      cursor: pointer;
+      opacity: 0.75;
+    }
+    .sidebar nav button.active,
+    .sidebar nav button:hover {
+      background: rgba(255,255,255,0.08);
+      opacity: 1;
+    }
+    .sidebar nav button.active { border-left: 3px solid var(--accent); }
+    .pill-household {
+      margin-top: auto;
+      font-size: 0.75rem;
+      padding: 0.75rem;
+      background: rgba(0,0,0,0.2);
+      border-radius: 12px;
+      line-height: 1.4;
+    }
+    main { padding: 1.5rem 2rem 3rem; overflow: hidden; }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+    .topbar h1 {
+      margin: 0;
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      font-weight: 750;
+      letter-spacing: -0.03em;
+    }
+    .week-pills {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .week-pills span {
+      padding: 0.35rem 0.75rem;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .week-pills span.on { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+    .layout-split {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 1100px) {
+      .layout-split { grid-template-columns: 1fr; }
+    }
+    .week-board {
+      background: var(--paper);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 1.25rem;
+      border: 1px solid var(--border);
+    }
+    .week-board header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 1rem;
+    }
+    .week-board header h2 { margin: 0; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .days {
+      display: grid;
+      gap: 0.65rem;
+    }
+    .day-row {
+      display: grid;
+      grid-template-columns: 4.5rem 1fr auto;
+      gap: 0.75rem;
+      align-items: center;
+      padding: 0.65rem 0.75rem;
+      border-radius: 14px;
+      transition: background 0.15s;
+    }
+    .day-row:hover { background: var(--canvas); }
+    .day-row .dow { font-weight: 800; font-size: 0.8rem; color: var(--muted); }
+    .day-row .meal {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .day-row .meal small { display: block; font-weight: 400; color: var(--muted); font-size: 0.78rem; }
+    .day-row .thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      background-size: cover;
+      background-position: center;
+    }
+    .day-row.fri-sat {
+      background: linear-gradient(90deg, #fff8e6 0%, transparent 100%);
+    }
+    .magazine {
+      margin-top: 2rem;
+    }
+    .magazine h3 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 0 0 0.85rem;
+    }
+    .rail {
+      display: flex;
+      gap: 1rem;
+      overflow-x: auto;
+      padding-bottom: 0.5rem;
+      scroll-snap-type: x mandatory;
+    }
+    .rail-card {
+      flex: 0 0 200px;
+      scroll-snap-align: start;
+      border-radius: 18px;
+      overflow: hidden;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .rail-card .photo {
+      height: 120px;
+      background-size: cover;
+      background-position: center;
+    }
+    .rail-card .txt { padding: 0.75rem; font-size: 0.85rem; font-weight: 600; }
+    aside.stack > * + * { margin-top: 1rem; }
+    .grocery-tile, .rich-tile {
+      background: var(--paper);
+      border-radius: 20px;
+      padding: 1.1rem 1.25rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .grocery-tile h3, .rich-tile h3 { margin: 0 0 0.75rem; font-size: 0.9rem; }
+    .grocery-tile ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+    .grocery-tile li { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.25rem 0; border-bottom: 1px dashed var(--border); }
+    .grocery-tile li span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .rich-tile {
+      background: linear-gradient(145deg, #1a1512 0%, #3d2f28 100%);
+      color: #f5ebe3;
+    }
+    .rich-tile .badge {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #d4a574;
+    }
+    .rich-tile p { margin: 0.5rem 0 0; font-size: 0.9rem; line-height: 1.45; opacity: 0.9; }
+    .cta-add {
+      margin-top: 1rem;
+      width: 100%;
+      padding: 0.7rem;
+      border: 2px dashed var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="mockup-banner">Mockup: Warm Desk — <a href="index.html">back to hub</a></div>
+
+  <aside class="sidebar">
+    <div class="brand">Ma What's Dinner<span>El Cajon · no beans gang</span></div>
+    <nav>
+      <button class="active">This week</button>
+      <button>Month plan</button>
+      <button>Sounds good</button>
+      <button>Rich shit</button>
+      <button>Grocery & prices</button>
+      <button>My price book</button>
+    </nav>
+    <p class="pill-household">Fri/Sat flex · ziti cap · green onion OK</p>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <h1>Week of Dec 29</h1>
+      <div class="week-pills">
+        <span class="on">Shuffle week</span>
+        <span>Print list</span>
+        <span>Sync month</span>
+      </div>
+    </div>
+
+    <div class="layout-split">
+      <div>
+        <section class="week-board">
+          <header>
+            <h2>Seven dinners</h2>
+            <span style="font-size:0.85rem;color:var(--muted)">~$118 est.</span>
+          </header>
+          <div class="days">
+            <div class="day-row">
+              <span class="dow">MON</span>
+              <div class="meal">Honey garlic chicken<small>rice · broccoli</small></div>
+              <div class="thumb" style="background-image:url('https://images.pexels.com/photos/60616/fried-chicken-chicken-fried-crunchy-60616.jpeg?auto=compress&cs=tinysrgb&w=200');"></div>
+            </div>
+            <div class="day-row">
+              <span class="dow">TUE</span>
+              <div class="meal">Beef tacos<small>no onion · extra lime</small></div>
+              <div class="thumb" style="background-image:url('https://images.pexels.com/photos/2087740/pexels-photo-2087740.jpeg?auto=compress&cs=tinysrgb&w=200');"></div>
+            </div>
+            <div class="day-row">
+              <span class="dow">WED</span>
+              <div class="meal">Creamy tuscan salmon<small>spinach · farfalle</small></div>
+              <div class="thumb" style="background-image:url('https://images.pexels.com/photos/3298688/pexels-photo-3298688.jpeg?auto=compress&cs=tinysrgb&w=200');"></div>
+            </div>
+            <div class="day-row">
+              <span class="dow">THU</span>
+              <div class="meal">Sheet pan sausage<small>peppers · potatoes</small></div>
+              <div class="thumb" style="background-image:url('https://images.pexels.com/photos/5231142/pexels-photo-5231142.jpeg?auto=compress&cs=tinysrgb&w=200');"></div>
+            </div>
+            <div class="day-row fri-sat">
+              <span class="dow">FRI</span>
+              <div class="meal">Flex — takeout vote<small>pizza · pho · sushi</small></div>
+              <div class="thumb" style="background:linear-gradient(135deg,#ffe8c8,#fff);"></div>
+            </div>
+            <div class="day-row fri-sat">
+              <span class="dow">SAT</span>
+              <div class="meal">Rich shit night<small>duck · &lt;$250</small></div>
+              <div class="thumb" style="background-image:url('https://images.pexels.com/photos/2132840/pexels-photo-2132840.jpeg?auto=compress&cs=tinysrgb&w=200');"></div>
+            </div>
+            <div class="day-row">
+              <span class="dow">SUN</span>
+              <div class="meal">Slow pot roast<small>carrots · mash</small></div>
+              <div class="thumb" style="background-image:url('https://images.pexels.com/photos/5214373/pexels-photo-5214373.jpeg?auto=compress&cs=tinysrgb&w=200');"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="magazine">
+          <h3>Sounds good — swipe picks</h3>
+          <div class="rail">
+            <article class="rail-card">
+              <div class="photo" style="background-image:url('https://images.pexels.com/photos/2474661/pexels-photo-2474661.jpeg?auto=compress&cs=tinysrgb&w=400');"></div>
+              <p class="txt">Bulgogi bowls</p>
+            </article>
+            <article class="rail-card">
+              <div class="photo" style="background-image:url('https://images.pexels.com/photos/1435904/pexels-photo-1435904.jpeg?auto=compress&cs=tinysrgb&w=400');"></div>
+              <p class="txt">Baked ziti (1/2 cap)</p>
+            </article>
+            <article class="rail-card">
+              <div class="photo" style="background-image:url('https://images.pexels.com/photos/2696064/pexels-photo-2696064.jpeg?auto=compress&cs=tinysrgb&w=400');"></div>
+              <p class="txt">Cordon bleu</p>
+            </article>
+            <article class="rail-card">
+              <div class="photo" style="background-image:url('https://images.pexels.com/photos/1893576/pexels-photo-1893576.jpeg?auto=compress&cs=tinysrgb&w=400');"></div>
+              <p class="txt">Teriyaki pork</p>
+            </article>
+          </div>
+          <button class="cta-add">+ Drop into Tuesday</button>
+        </section>
+      </div>
+
+      <aside class="stack">
+        <div class="grocery-tile">
+          <h3>Grocery snapshot</h3>
+          <ul>
+            <li><span>Chicken thighs (3 lb)</span><span>$8.97</span></li>
+            <li><span>Broccoli crowns</span><span>$2.49</span></li>
+            <li><span>Farfalle</span><span>$1.29</span></li>
+            <li><span>Salmon fillet</span><span>$14.99</span></li>
+            <li><span>Russet potatoes</span><span>$3.99</span></li>
+          </ul>
+        </div>
+        <div class="rich-tile">
+          <span class="badge">Rich shit</span>
+          <p>Pan-seared duck, cherry gastrique, potato fondant — budget tile shows <strong>$186</strong> with your price book.</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

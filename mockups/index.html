@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ma What's Dinner — mockup hub</title>
+  <link rel="stylesheet" href="mockup-shared.css" />
+  <style>
+    :root {
+      --bg: #f8f4ef;
+      --ink: #1a1512;
+      --accent: #c43c2e;
+    }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 2rem 1.5rem 3rem;
+    }
+    h1 {
+      font-size: clamp(1.75rem, 4vw, 2.75rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 0 0 0.25rem;
+    }
+    .sub {
+      opacity: 0.65;
+      max-width: 42rem;
+      line-height: 1.5;
+      margin-bottom: 2rem;
+    }
+  .grid {
+      display: grid;
+      gap: 1.25rem;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+      max-width: 1200px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(26, 21, 18, 0.08);
+      border: 1px solid rgba(26, 21, 18, 0.06);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 28px 60px rgba(26, 21, 18, 0.12);
+    }
+    .card-thumb {
+      aspect-ratio: 16/10;
+      background-size: cover;
+      background-position: center;
+    }
+    .card-body { padding: 1.25rem 1.35rem 1.5rem; }
+    .card h2 { margin: 0 0 0.35rem; font-size: 1.25rem; }
+    .tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      padding: 0.2rem 0.5rem;
+      border-radius: 999px;
+      margin-bottom: 0.5rem;
+    }
+    .tag-warm { background: #fde8e4; color: var(--accent); }
+    .tag-scroll { background: #ffe4c4; color: #9a3412; }
+    .tag-neon { background: #1e1b4b; color: #a5b4fc; }
+    .card p { margin: 0 0 1rem; font-size: 0.9rem; line-height: 1.45; opacity: 0.8; }
+    .btn {
+      display: inline-block;
+      padding: 0.65rem 1.1rem;
+      border-radius: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .open-all {
+      margin-top: 2rem;
+      font-size: 0.85rem;
+    }
+    .open-all a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <h1>Mockup directions</h1>
+  <p class="sub">Three experimental layouts for <strong>Ma What's Dinner</strong> — same concepts (week, month, recipes, rich dinners, grocery), totally different chrome. Nothing here ships to GitHub Pages until you say so.</p>
+
+  <div class="grid">
+    <article class="card">
+      <div class="card-thumb" style="background-image: url('https://images.pexels.com/photos/5938/food-salad-healthy-lunch.jpg?auto=compress&cs=tinysrgb&w=800');"></div>
+      <div class="card-body">
+        <span class="tag tag-warm">Todoist × Paprika</span>
+        <h2>Warm Desk</h2>
+        <p>Sidebar command center, warm paper, tomato accents, recipe magazine strip — planning-first on a big screen.</p>
+        <a class="btn btn-primary" href="direction-warm-desk.html">Open mockup</a>
+      </div>
+    </article>
+    <article class="card">
+      <div class="card-thumb" style="background-image: url('https://images.pexels.com/photos/376464/food-plate-restaurant-eating.jpg?auto=compress&cs=tinysrgb&w=800');"></div>
+      <div class="card-body">
+        <span class="tag tag-scroll">Yummly × stories</span>
+        <h2>Feast Scroll</h2>
+        <p>Full-bleed food, horizontal craving lanes, floating glass nav — discovery and “Sounds good” energy.</p>
+        <a class="btn btn-primary" href="direction-feast-scroll.html">Open mockup</a>
+      </div>
+    </article>
+    <article class="card">
+      <div class="card-thumb" style="background-image: url('https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?auto=compress&cs=tinysrgb&w=800');"></div>
+      <div class="card-body">
+        <span class="tag tag-neon">Whisk × bento</span>
+        <h2>Neon Bento</h2>
+        <p>Dark command grid, asymmetric tiles, electric limes — week + grocery as a dashboard, not a form.</p>
+        <a class="btn btn-primary" href="direction-neon-bento.html">Open mockup</a>
+      </div>
+    </article>
+  </div>
+
+  <p class="open-all"><a href="README.md">README</a> — references and rationale.</p>
+</body>
+</html>

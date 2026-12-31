@@ -1,6 +1,7 @@
 (function () {
-  window.MealboxFamily.init();
-  const FA = window.MealboxFamily;
+  const MT = window.MealboxTastes;
+  const REGISTRY_KEY = "mealbox_registry_v1";
+  const AUTH_KEY = "mealbox_auth_accounts_v1";
 
   const STORAGE = {
     plan: "mealbox_plan_2027-01_v3",
@@ -12,9 +13,36 @@
     highProtein: "mealbox_high_protein",
   };
 
-  function familyBlob() {
-    return FA.getBlob(FA.getActiveFamilyId());
+  function migrateFamilyStorageToFlat() {
+    try {
+      const raw = localStorage.getItem(REGISTRY_KEY);
+      if (!raw) return;
+      const reg = JSON.parse(raw);
+      const familyId = reg?.activeFamilyId;
+      if (!familyId) return;
+      const blobKey = `mealbox_family_${familyId}_v1`;
+      const blob = JSON.parse(localStorage.getItem(blobKey) || "null");
+      if (blob && typeof blob === "object") {
+        if (blob.plan) localStorage.setItem(STORAGE.plan, JSON.stringify(blob.plan));
+        if (blob.ideas != null) localStorage.setItem(STORAGE.ideas, JSON.stringify(blob.ideas));
+        if (blob.liked) localStorage.setItem(STORAGE.liked, JSON.stringify(blob.liked));
+        if (blob.prices) localStorage.setItem(STORAGE.prices, JSON.stringify(blob.prices));
+        if (blob.zip) localStorage.setItem(STORAGE.zip, blob.zip);
+        if (blob.planVersion) localStorage.setItem(STORAGE.planVersion, blob.planVersion);
+        localStorage.setItem(STORAGE.highProtein, blob.highProtein ? "1" : "0");
+        if (blob.tastes) localStorage.setItem(MT.KEY, JSON.stringify(blob.tastes));
+      }
+    } catch {
+      /* ignore */
+    }
+    Object.keys(localStorage).forEach((k) => {
+      if (k.startsWith("mealbox_family_") || k === REGISTRY_KEY || k === AUTH_KEY) {
+        localStorage.removeItem(k);
+      }
+    });
   }
+
+  migrateFamilyStorageToFlat();
 
   const PLAN_YEAR = 2027;
   const PLAN_MONTH = 0;
@@ -128,11 +156,11 @@
   }
 
   function isHighProtein() {
-    return !!familyBlob().highProtein;
+    return localStorage.getItem(STORAGE.highProtein) === "1";
   }
 
   function setHighProtein(on) {
-    FA.patchActiveBlob({ highProtein: !!on });
+    localStorage.setItem(STORAGE.highProtein, on ? "1" : "0");
     const cb = document.getElementById("high-protein-mode");
     if (cb) cb.checked = on;
     renderWeekPanel();
@@ -189,20 +217,19 @@
   }
 
   function getIdeas() {
-    const ideas = familyBlob().ideas;
-    return ideas == null ? window.MEALBOX_SEED.starterIdeas : ideas;
+    return loadJson(STORAGE.ideas, window.MEALBOX_SEED.starterIdeas);
   }
 
   function setIdeas(list) {
-    FA.patchActiveBlob({ ideas: list });
+    saveJson(STORAGE.ideas, list);
   }
 
   function getPrices() {
-    return familyBlob().prices || [];
+    return loadJson(STORAGE.prices, []);
   }
 
   function setPrices(list) {
-    FA.patchActiveBlob({ prices: list });
+    saveJson(STORAGE.prices, list);
   }
 
   function findPrice(item) {
@@ -211,11 +238,11 @@
   }
 
   function getPlan() {
-    return familyBlob().plan || {};
+    return loadJson(STORAGE.plan, {});
   }
 
   function setPlan(plan) {
-    FA.patchActiveBlob({ plan });
+    saveJson(STORAGE.plan, plan);
   }
 
   function planDateKey(date) {
@@ -255,7 +282,7 @@
   }
 
   function getZip() {
-    return familyBlob().zip || "92021";
+    return localStorage.getItem(STORAGE.zip) || "92021";
   }
 
   function mealSuggestionHaystack(key, meta, displayTitle) {
@@ -276,26 +303,7 @@
 
   function scoreMealKey(key) {
     const meta = findRecipeMeta(key);
-    return FA.scoreHaystack(mealSuggestionHaystack(key, meta), FA.getTastes());
-  }
-
-  function isProfileFavoriteMeal(mealNameOrKey) {
-    if (!mealNameOrKey) return false;
-    const fav = (FA.getActiveProfile().favorites || "").toLowerCase();
-    if (!fav.trim()) return false;
-    const tokens = FA.tokenize(fav.replace(/\n/g, ","));
-    const key = catalogKeyForDisplay(mealNameOrKey);
-    const lower = mealNameOrKey.toLowerCase();
-    return tokens.some((t) => key.includes(t) || lower.includes(t) || t.includes(key));
-  }
-
-  function profileAvoidHits(mealName) {
-    const avoid = (FA.getActiveProfile().avoidText || "").trim();
-    if (!avoid || !mealName) return null;
-    const tokens = FA.tokenize(avoid);
-    const hay = `${mealName} ${ingredientsForMealName(mealName).join(" ")}`.toLowerCase();
-    const hits = tokens.filter((t) => hay.includes(t));
-    return hits.length ? hits : null;
+    return MT.scoreHaystack(mealSuggestionHaystack(key, meta), MT.getTastes());
   }
 
   function rankedRecipeKeys() {
@@ -389,11 +397,11 @@
   }
 
   function getLiked() {
-    return familyBlob().liked || [];
+    return loadJson(STORAGE.liked, []);
   }
 
   function setLiked(list) {
-    FA.patchActiveBlob({ liked: list });
+    saveJson(STORAGE.liked, list);
   }
 
   function toggleLiked(key) {
@@ -429,12 +437,7 @@
     grid.innerHTML = "";
     renderLikedStrip();
 
-    let boardKeys = rankedRecipeKeys();
-    const prof = FA.getActiveProfile();
-    if (prof.filterFavoritesOnly) {
-      boardKeys = boardKeys.filter((x) => isProfileFavoriteMeal(x.key));
-    }
-    boardKeys.forEach(({ key, score }) => {
+    rankedRecipeKeys().forEach(({ key, score }) => {
       const meta = findRecipeMeta(key);
       const tags = meta.tags || [];
       const proteinMeta = getProteinBoost(key);
@@ -454,18 +457,17 @@
           (m) => m.name.toLowerCase() === key || m.name.toLowerCase().includes(key) || key.includes(m.name.toLowerCase())
         )?.mins || 25;
       const liked = getLiked().includes(key);
-      const familyPick = score >= 3 ? '<span class="family-pick-badge">Family pick</span>' : "";
-      const myFav = isProfileFavoriteMeal(key) ? '<span class="profile-fav-badge">Your pick</span>' : "";
+      const tastePick = score >= 3 ? '<span class="family-pick-badge">Good match</span>' : "";
 
       const card = document.createElement("article");
       const hpBadge = mealHasHighProteinLabel(key, meta)
         ? '<span class="hp-badge">High protein</span>'
         : "";
-      card.className = "recipe-pick-card" + (isProfileFavoriteMeal(key) ? " profile-fav-card" : "");
+      card.className = "recipe-pick-card";
       card.innerHTML = `
         <img src="${img}" alt="" loading="lazy" referrerpolicy="no-referrer" />
         <div class="pick-body">
-          <h3>${title}</h3>${hpBadge}${familyPick}${myFav}
+          <h3>${title}</h3>${hpBadge}${tastePick}
           <p class="pitch">${meta.pitch || ""}</p>
           <p class="meta">${mins} min · ${tags.slice(0, 3).join(" · ") || "dinner"}</p>
           <div class="pick-actions">
@@ -749,13 +751,7 @@
 
     days.forEach((day) => {
       const card = document.createElement("article");
-      const favMeal = day.meal && isProfileFavoriteMeal(day.meal);
-      const avoidHits = day.meal ? profileAvoidHits(day.meal) : null;
-      card.className =
-        "week-day-card" +
-        (day.flex ? " flex-night" : "") +
-        (favMeal ? " profile-fav-card" : "") +
-        (avoidHits ? " profile-warn-card" : "");
+      card.className = "week-day-card" + (day.flex ? " flex-night" : "");
       card.setAttribute("role", "button");
       card.tabIndex = 0;
       const openPicker = () => openDayForDate(day.date, day.meal || "");
@@ -793,16 +789,11 @@
           : day.flexNight
             ? "Flex night — tap to plan"
             : "Tap to plan dinner";
-      const warnNote = avoidHits
-        ? `<p class="profile-warn-note">Heads up for ${FA.getActiveProfile().name}: may include ${avoidHits.join(", ")}</p>`
-        : "";
-      const favNote = favMeal ? '<p class="profile-fav-note">Your favorite this week</p>' : "";
       card.innerHTML = `
         <img src="${imgSrc}" alt="" loading="lazy" referrerpolicy="no-referrer" />
         <div class="body">
           <div class="dow">${day.dow} · ${day.label}</div>
           <h3>${title}</h3>
-          ${favNote}${warnNote}
           ${day.flex ? `<p class="hint">${flexLabel}</p>` : detailHtml}
           <p class="week-change-hint">Tap to change</p>
         </div>`;
@@ -923,7 +914,7 @@
       plan[String(m.day)] = m.name;
     });
     setPlan(plan);
-    FA.patchActiveBlob({ planVersion: String(window.MEALBOX_SEED.planVersion || 3) });
+    localStorage.setItem(STORAGE.planVersion, String(window.MEALBOX_SEED.planVersion || 3));
     renderCalendar();
     renderRecipeBoard();
     renderWeekPanel();
@@ -1127,7 +1118,7 @@
   });
 
   document.getElementById("zip").addEventListener("change", (e) => {
-    FA.patchActiveBlob({ zip: e.target.value.trim() });
+    localStorage.setItem(STORAGE.zip, e.target.value.trim());
   });
 
   const hpCheck = document.getElementById("high-protein-mode");
@@ -1139,7 +1130,7 @@
   document.getElementById("price-date").valueAsDate = new Date();
 
   function ensurePlanVersion() {
-    const ver = familyBlob().planVersion;
+    const ver = localStorage.getItem(STORAGE.planVersion);
     const target = String(window.MEALBOX_SEED.planVersion || 3);
     if (ver !== target) document.getElementById("btn-load-jan").click();
   }
@@ -1230,188 +1221,51 @@
     el.textContent = DAILY_JOKES[idx];
   }
 
-  function renderProfileBar() {
-    const p = FA.getActiveProfile();
-    const fam = FA.getActiveFamilyMeta();
-    const av = document.getElementById("profile-avatar");
-    const name = document.getElementById("profile-active-name");
-    if (av) {
-      av.textContent = p.emoji || "🍽️";
-      av.style.background = p.color || FA.PROFILE_COLORS[0];
-    }
-    if (name) name.textContent = p.name || "Family";
-    document.title = `Ma What's Dinner · ${fam?.name || "Family"}`;
-  }
-
-  function fillProfileEmojiSelect() {
-    const sel = document.getElementById("profile-emoji-input");
-    if (!sel || sel.options.length) return;
-    FA.PROFILE_EMOJIS.forEach((e) => {
-      const o = document.createElement("option");
-      o.value = e;
-      o.textContent = e;
-      sel.appendChild(o);
-    });
-  }
-
-  function loadProfileEditForm() {
-    const p = FA.getActiveProfile();
-    document.getElementById("profile-name-input").value = p.name || "";
-    document.getElementById("profile-emoji-input").value = p.emoji || "🍽️";
-    document.getElementById("profile-color-input").value = p.color || FA.PROFILE_COLORS[0];
-    document.getElementById("profile-favorites-input").value = p.favorites || "";
-    document.getElementById("profile-avoid-input").value = p.avoidText || "";
-    document.getElementById("profile-filter-favorites").checked = !!p.filterFavoritesOnly;
-  }
-
-  function renderFamilySwitcher() {
-    const wrap = document.getElementById("family-switcher");
-    const label = document.getElementById("family-active-label");
-    const tools = document.getElementById("family-account-tools");
-    if (!wrap) return;
-    const active = FA.getActiveFamilyMeta();
-    if (label) {
-      label.textContent = `Signed into: ${active?.name || "Family"} (data stays separate from other families on this device)`;
-    }
-    wrap.innerHTML = "";
-    FA.listFamilies().forEach((f) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "family-chip" + (f.id === FA.getActiveFamilyId() ? " active" : "");
-      btn.textContent = `${f.emoji || "🏠"} ${f.name}`;
-      btn.addEventListener("click", () => {
-        if (f.id !== FA.getActiveFamilyId()) FA.switchFamily(f.id);
-      });
-      wrap.appendChild(btn);
-    });
-    if (tools) tools.hidden = !FA.isActiveProfileOwner();
-  }
-
-  function renderProfileDialog() {
-    renderFamilySwitcher();
-    const ownerPanel = document.getElementById("profile-owner-admin");
-    const isOwner = FA.isActiveProfileOwner();
-    if (ownerPanel) ownerPanel.hidden = !isOwner;
-
-    const members = FA.listMemberProfiles();
-    const countEl = document.getElementById("profile-member-count");
-    if (countEl) countEl.textContent = `(${members.length})`;
-
-    const memberList = document.getElementById("profile-member-list");
-    if (memberList && isOwner) {
-      memberList.innerHTML = "";
-      const block = FA.getProfilesBlock();
-      members.forEach((m) => {
-        const li = document.createElement("li");
-        li.className = "profile-member-row";
-        const role = m.id === block.ownerProfileId ? "Owner" : "Member";
-        li.innerHTML = `<span class="member-emoji" style="background:${m.color}">${m.emoji}</span><span class="member-name">${m.name}</span><span class="member-role">${role}</span>`;
-        if (m.id !== block.ownerProfileId) {
-          const rm = document.createElement("button");
-          rm.type = "button";
-          rm.className = "ghost member-remove";
-          rm.textContent = "Remove";
-          rm.addEventListener("click", () => {
-            if (!confirm(`Remove ${m.name} from this family account?`)) return;
-            FA.removeMemberProfile(m.id);
-            renderProfileDialog();
-            renderProfileBar();
-          });
-          li.appendChild(rm);
-        }
-        memberList.appendChild(li);
-      });
-    }
-
-    const list = document.getElementById("profile-list");
-    if (!list) return;
-    list.innerHTML = "";
-    members.forEach((m) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className =
-        "profile-chip" + (m.id === FA.getProfilesBlock().activeId ? " active" : "");
-      btn.innerHTML = `<span class="chip-emoji" style="background:${m.color}">${m.emoji}</span><span>${m.name}</span>`;
-      btn.addEventListener("click", () => {
-        FA.setActiveProfileId(m.id);
-        renderProfileBar();
-        renderProfileDialog();
-        loadProfileEditForm();
-        renderWeekPanel();
-        renderRecipeBoard();
-      });
-      list.appendChild(btn);
-    });
-    loadProfileEditForm();
-  }
-
   function loadTastesForm() {
-    const t = FA.getTastes();
-    document.getElementById("taste-like-cuisines").value = t.likeCuisines || "";
-    document.getElementById("taste-dislike-cuisines").value = t.dislikeCuisines || "";
-    document.getElementById("taste-like-ingredients").value = t.likeIngredients || "";
-    document.getElementById("taste-dislike-ingredients").value = t.dislikeIngredients || "";
-    document.getElementById("taste-like-types").value = t.likeMealTypes || "";
-    document.getElementById("taste-dislike-types").value = t.dislikeMealTypes || "";
-    document.getElementById("taste-spice-max").value = t.spiceMax || "any";
-    document.getElementById("taste-hide-disliked").checked = t.hideDisliked !== false;
+    const t = MT.getTastes();
+    const set = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.value = val;
+    };
+    set("taste-want-foods", t.wantFoods || "");
+    set("taste-like-cuisines", t.likeCuisines || "");
+    set("taste-dislike-cuisines", t.dislikeCuisines || "");
+    set("taste-like-ingredients", t.likeIngredients || "");
+    set("taste-dislike-ingredients", t.dislikeIngredients || "");
+    set("taste-like-types", t.likeMealTypes || "");
+    set("taste-dislike-types", t.dislikeMealTypes || "");
+    set("taste-spice-max", t.spiceMax || "any");
+    const hide = document.getElementById("taste-hide-disliked");
+    if (hide) hide.checked = t.hideDisliked !== false;
   }
 
-  const profileDialog = document.getElementById("profile-dialog");
-  document.getElementById("btn-profile")?.addEventListener("click", () => {
-    fillProfileEmojiSelect();
-    renderProfileDialog();
-    profileDialog?.showModal();
-  });
-
-  document.getElementById("profile-save")?.addEventListener("click", () => {
-    FA.updateActiveProfile({
-      name: document.getElementById("profile-name-input").value.trim() || "Family",
-      emoji: document.getElementById("profile-emoji-input").value,
-      color: document.getElementById("profile-color-input").value,
-      favorites: document.getElementById("profile-favorites-input").value,
-      avoidText: document.getElementById("profile-avoid-input").value,
-      filterFavoritesOnly: document.getElementById("profile-filter-favorites").checked,
-    });
-    renderProfileBar();
-    renderWeekPanel();
-    renderRecipeBoard();
-  });
-
-  document.getElementById("profile-add-member")?.addEventListener("click", () => {
-    if (!FA.isActiveProfileOwner()) return;
-    FA.addMemberProfile();
-    renderProfileDialog();
-  });
-
-  document.getElementById("family-new")?.addEventListener("click", () => {
-    if (!FA.isActiveProfileOwner()) return;
-    const name = prompt("Name for the new family account (separate dinner plan and data):", "New family");
-    if (name === null) return;
-    FA.createFamily(name);
-  });
-
-  document.getElementById("family-tastes-form")?.addEventListener("submit", (e) => {
+  document.getElementById("house-tastes-form")?.addEventListener("submit", (e) => {
     e.preventDefault();
-    FA.setTastes({
-      likeCuisines: document.getElementById("taste-like-cuisines").value,
-      dislikeCuisines: document.getElementById("taste-dislike-cuisines").value,
-      likeIngredients: document.getElementById("taste-like-ingredients").value,
-      dislikeIngredients: document.getElementById("taste-dislike-ingredients").value,
-      likeMealTypes: document.getElementById("taste-like-types").value,
-      dislikeMealTypes: document.getElementById("taste-dislike-types").value,
-      spiceMax: document.getElementById("taste-spice-max").value,
-      hideDisliked: document.getElementById("taste-hide-disliked").checked,
+    MT.setTastes({
+      wantFoods: document.getElementById("taste-want-foods")?.value || "",
+      likeCuisines: document.getElementById("taste-like-cuisines")?.value || "",
+      dislikeCuisines: document.getElementById("taste-dislike-cuisines")?.value || "",
+      likeIngredients: document.getElementById("taste-like-ingredients")?.value || "",
+      dislikeIngredients: document.getElementById("taste-dislike-ingredients")?.value || "",
+      likeMealTypes: document.getElementById("taste-like-types")?.value || "",
+      dislikeMealTypes: document.getElementById("taste-dislike-types")?.value || "",
+      spiceMax: document.getElementById("taste-spice-max")?.value || "any",
+      hideDisliked: document.getElementById("taste-hide-disliked")?.checked !== false,
     });
     renderRecipeBoard();
     fillMealSelect();
-    alert("Saved family tastes for this account.");
+    const toast = document.getElementById("tastes-saved-toast");
+    if (toast) {
+      toast.hidden = false;
+      setTimeout(() => {
+        toast.hidden = true;
+      }, 2500);
+    }
   });
 
   // Init
+  document.title = "Ma What's Dinner";
   renderDailyJoke();
-  fillProfileEmojiSelect();
-  renderProfileBar();
   loadTastesForm();
   document.getElementById("zip").value = getZip();
   document.getElementById("shop-week").value = "2027-01-03";
@@ -1445,14 +1299,21 @@
     if (installBtn) installBtn.hidden = true;
   });
 
-  const BACKUP_VERSION = 2;
+  const BACKUP_VERSION = 1;
 
   function exportBackup() {
+    const data = {};
+    Object.values(STORAGE).forEach((key) => {
+      const v = localStorage.getItem(key);
+      if (v != null) data[key] = v;
+    });
+    const tastes = localStorage.getItem(MT.KEY);
+    if (tastes != null) data[MT.KEY] = tastes;
     const pack = {
       app: "ma-whats-dinner",
       backupVersion: BACKUP_VERSION,
       exportedAt: new Date().toISOString(),
-      families: FA.exportAllFamilyData(),
+      data,
     };
     const blob = new Blob([JSON.stringify(pack, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
@@ -1471,17 +1332,15 @@
           alert("That file doesn't look like a Ma What's Dinner backup.");
           return;
         }
-        if (!confirm("Replace this device's family accounts and meal data with the backup?")) return;
-        if (pack.backupVersion >= 2 && pack.families) {
-          FA.importAllFamilyData(pack.families);
-        } else if (pack.data) {
+        if (!confirm("Replace this device's meal plan, tastes, and price book with the backup?")) return;
+        if (pack.data) {
           Object.values(STORAGE).forEach((key) => localStorage.removeItem(key));
           Object.entries(pack.data).forEach(([key, value]) => {
             if (typeof value === "string") localStorage.setItem(key, value);
           });
-          localStorage.removeItem(FA.REGISTRY_KEY);
-          FA.dropCache();
-          FA.init();
+        } else if (pack.families) {
+          alert("Old family backup — export a fresh backup from the live site.");
+          return;
         } else {
           alert("Backup format not recognized.");
           return;
