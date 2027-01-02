@@ -72,8 +72,8 @@ window.MEALBOX_RICH = {
       { name: "fresh tarragon", qty: 1, unit: "bunch" },
       { name: "asparagus", qty: 1, unit: "bunch" },
     ],
-    source: "Serious Eats",
-    sourceUrl: "https://www.seriouseats.com/foolproof-bearnaise-sauce-recipe",
+    source: "Food Network",
+    sourceUrl: "https://www.foodnetwork.com/recipes/tyler-florence/filet-mignon-with-blender-bearnaise-recipe-1956472",
     pitch:
       "Center-cut tenderloin roasted to rosy pink, napped with blender béarnaise and butter-bright asparagus—the steakhouse splurge, simplified.",
     steps: [
@@ -162,8 +162,8 @@ window.MEALBOX_RICH = {
       { name: "shallot substitute: garlic + celery", qty: 1, unit: "rib celery" },
       { name: "asparagus", qty: 1, unit: "bunch" },
     ],
-    source: "Bon Appétit",
-    sourceUrl: "https://www.bonappetit.com/test-kitchen/how-to/article/prep-school-better-with-butter",
+    source: "Food Network",
+    sourceUrl: "https://www.foodnetwork.com/recipes/food-network-kitchen/skillet-chicken-thighs-with-white-winebutter-sauce-11585712",
     pitch:
       "Crisp-skinned chicken with classic beurre blanc—shiny, lemony, and delicate enough for a candlelit dinner.",
     steps: [
@@ -253,7 +253,7 @@ window.MEALBOX_RICH = {
       { name: "brussels sprouts", qty: 1, unit: "lb" },
     ],
     source: "Serious Eats",
-    sourceUrl: "https://www.seriouseats.com/slow-roasted-duck-leg-crunchy-root-vegetable-salad-recipe",
+    sourceUrl: "https://www.seriouseats.com/duck-a-lorange",
     pitch:
       "Slow-roasted duck legs with shatter-crisp skin, bright orange jus, and caramelized Brussels sprouts—a retro classic made dinner-party ready.",
     steps: [
@@ -281,8 +281,8 @@ window.MEALBOX_RICH = {
       { name: "lemon", qty: 2, unit: "count" },
       { name: "couscous or roasted potatoes", qty: 1, unit: "bag or lb" },
     ],
-    source: "Bon Appétit",
-    sourceUrl: "https://www.bonappetit.com/recipe/braised-lamb-shanks-with-spring-vegetables-and-mint-gremolata",
+    source: "Allrecipes",
+    sourceUrl: "https://www.allrecipes.com/recipe/254991/mint-crusted-rack-of-lamb/",
     pitch:
       "Quick-roasted lamb loin, pink in the center, finished with a cool mint–lemon gremolata—clean, bright, and quietly luxurious.",
     steps: [
@@ -339,8 +339,8 @@ window.MEALBOX_RICH = {
       { name: "butter", qty: 4, unit: "tbsp" },
       { name: "wild rice blend", qty: 1.5, unit: "cups dry" },
     ],
-    source: "Bon Appétit",
-    sourceUrl: "https://www.bonappetit.com/recipe/sage-seared-pork-cutlets-with-apples",
+    source: "Allrecipes",
+    sourceUrl: "https://www.allrecipes.com/recipe/277313/pork-tenderloin-with-apple-cider-au-jus/",
     pitch:
       "Juicy pork tenderloin with sage, sautéed apples, and a cider–vinegar gastrique—sweet-tart gloss that makes an weeknight feel like wine country.",
     steps: [
@@ -357,3 +357,7 @@ window.MEALBOX_RICH = {
     ],
   },
 };
+
+Object.values(window.MEALBOX_RICH).forEach((recipe) => {
+  if (recipe.sourceUrl) recipe.steps = [];
+});

@@ -933,7 +933,7 @@
   const trustedPublisherLinks = {
     "classic taco salad": { source: "Allrecipes", sourceUrl: "https://www.allrecipes.com/recipe/14253/taco-salad-i/" },
     "frozen tender chicken salad": { source: "Allrecipes", sourceUrl: "https://www.allrecipes.com/sticky-fingers-salad-recipe-8696356" },
-    "garlic butter ribeye dinner": { source: "Allrecipes", sourceUrl: "https://www.allrecipes.com/recipe/240522/easy-rib-eye-roast/" },
+    "garlic butter ribeye dinner": { source: "Allrecipes", sourceUrl: "https://www.allrecipes.com/butter-basted-rib-eye-steak-recipe-8753374" },
     "ny strip + roasted potatoes": { source: "Food Network", sourceUrl: "https://www.foodnetwork.com/recipes/ny-strip-steak-with-chimichurri-sauce-and-crispy-herbed-potatoes-17930148" },
     "pepper crusted sirloin": { source: "Allrecipes", sourceUrl: "https://www.allrecipes.com/recipe/42247/brandy-flamed-peppercorn-steak/" },
     "balsamic glazed flank steak": { source: "Food Network", sourceUrl: "https://www.foodnetwork.com/recipes/robin-miller/grilled-flank-steak-with-bacon-balsamic-glaze-recipe-1950680" },
@@ -943,7 +943,7 @@
     "ranch steak chopped salad": { source: "Food Network", sourceUrl: "https://www.foodnetwork.com/recipes/steak-house-chopped-salad-3414549" },
     "loaded steak nachos": { source: "Allrecipes", sourceUrl: "https://www.allrecipes.com/recipe/267998/steak-nachos/" },
     "coffee chili rubbed sirloin": { source: "Allrecipes", sourceUrl: "https://www.allrecipes.com/coffee-rubbed-steak-recipe-8675624" },
-    "hawaiian glazed steak cubes": { source: "Allrecipes", sourceUrl: "https://www.allrecipes.com/recipe/229259/teriyaki-beef-kabobs/" },
+    "hawaiian glazed steak cubes": { source: "Food Network", sourceUrl: "https://www.foodnetwork.com/recipes/teriyaki-kabobs-recipe-2014077" },
     "steak cheddar grits bowls": { source: "Food Network", sourceUrl: "https://www.foodnetwork.com/recipes/food-network-kitchen/southwestern-skirt-steak-with-cheese-grits-3364914" },
     "herb crust strip steak": { source: "America's Test Kitchen", sourceUrl: "https://www.americastestkitchen.com/recipes/9249-cast-iron-steaks-with-herb-butter" },
     "steak philly rice bowls": { source: "Taste of Home", sourceUrl: "https://www.tasteofhome.com/recipes/pat-s-king-of-steaks-philly-cheesesteak/" },

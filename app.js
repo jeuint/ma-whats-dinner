@@ -378,6 +378,7 @@
     if (!meta) meta = { pitch: "Family favorite—grocery list in This week.", tags: [], steps: [] };
     const lk = recipes[mealKey] ? mealKey : catalogKeyForDisplay(mealKey);
     if (links[lk]) meta = { ...meta, ...links[lk] };
+    if (meta.sourceUrl) meta.steps = [];
     return meta;
   }
 

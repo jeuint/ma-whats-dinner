@@ -147,7 +147,7 @@ window.MEALBOX_RECIPES = {
   },
   "chipotle beef rigatoni": {
     source: "Allrecipes",
-    sourceUrl: "https://www.allrecipes.com/recipe/223382/chipotle-beef-chili/",
+    sourceUrl: "https://www.allrecipes.com/recipe/229594/penne-pasta-with-spicy-meat-sauce/",
     pitch: "Smoky chipotle beef tossed with rigatoni takes about 35 minutes start to finish.",
     tags: ["beef", "pasta"],
     steps: [
@@ -177,8 +177,8 @@ window.MEALBOX_RECIPES = {
     ],
   },
   "mango salsa beef tacos": {
-    source: "Food Network",
-    sourceUrl: "https://www.foodnetwork.com/recipes/food-network-kitchen/mango-salsa-recipe-2103290",
+    source: "Allrecipes",
+    sourceUrl: "https://www.allrecipes.com/recipe/228905/mango-salsa-steak-fajitas/",
     pitch: "Tacos with seasoned beef and fresh mango salsa come together in about 25 minutes.",
     tags: ["beef", "mexican"],
     steps: [
@@ -224,8 +224,8 @@ window.MEALBOX_RECIPES = {
     ],
   },
   "honey-soy chicken rice bowls": {
-    source: "Budget Bytes",
-    sourceUrl: "https://www.budgetbytes.com/sticky-ginger-soy-glazed-chicken/",
+    source: "Allrecipes",
+    sourceUrl: "https://www.allrecipes.com/recipe/8425946/honey-soy-chicken/",
     pitch: "Honey-soy glazed chicken thighs over rice are ready in about 40 minutes.",
     tags: ["chicken", "asian"],
     steps: [
@@ -369,8 +369,8 @@ window.MEALBOX_RECIPES = {
     ],
   },
   "street corn chicken bowls": {
-    source: "Budget Bytes",
-    sourceUrl: "https://www.budgetbytes.com/street-corn-salad/",
+    source: "Allrecipes",
+    sourceUrl: "https://www.allrecipes.com/recipe/286327/mexican-street-corn-chicken-salad/",
     pitch: "Street-corn-style bowls with rice and seared chicken take about 35 minutes—no beans needed.",
     tags: ["chicken", "mexican"],
     steps: [
@@ -401,3 +401,7 @@ window.MEALBOX_RECIPES = {
     ],
   },
 };
+
+Object.values(window.MEALBOX_RECIPES).forEach((recipe) => {
+  if (recipe.sourceUrl) recipe.steps = [];
+});

@@ -877,8 +877,8 @@
       ],
     },
     "chimichurri steak + fries": {
-      source: "Serious Eats",
-      sourceUrl: "https://www.seriouseats.com/chimichurri-sauce-recipe",
+      source: "Food Network",
+      sourceUrl: "https://www.foodnetwork.com/recipes/robert-irvine/chimichurri-steak-2349917",
       pitch: "Bright herb sauce on seared steak with oven fries—roughly 40 minutes start to finish.",
       tags: ["beef"],
       steps: [
@@ -1098,8 +1098,8 @@
       ],
     },
     "blackened chicken tacos": {
-      source: "Food Network",
-      sourceUrl: "https://www.foodnetwork.com/recipes/emeril-lagasse/blackened-redfish-recipe-1916197",
+      source: "Allrecipes",
+      sourceUrl: "https://www.allrecipes.com/recipe/8571/blackened-chicken/",
       pitch: "Bold spice-crusted chicken in warm tortillas with slaw—about 25 minutes.",
       tags: ["chicken", "mexican"],
       steps: [
@@ -1150,7 +1150,7 @@
     },
     "penne vodka chicken": {
       source: "Food Network",
-      sourceUrl: "https://www.foodnetwork.com/recipes/giada-de-laurentiis/penne-with-vodka-sauce-recipe-1944240",
+      sourceUrl: "https://www.foodnetwork.com/recipes/guy-fieri/tipsy-garden-pasta-recipe-1952499",
       pitch: "Pink cream tomato pasta with seared chicken—about 35 minutes.",
       tags: ["chicken", "pasta"],
       steps: [
@@ -1355,4 +1355,7 @@
   };
   Object.assign(window.MEALBOX_SEED.mealCatalog, catalog);
   Object.assign(window.MEALBOX_RECIPES, recipes);
+  Object.values(recipes).forEach((recipe) => {
+    if (recipe.sourceUrl) recipe.steps = [];
+  });
 })();
