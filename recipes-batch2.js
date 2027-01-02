@@ -930,6 +930,59 @@
       ],
     },
   };
+  const trustedPublisherLinks = {
+    "classic taco salad": { source: "Allrecipes", sourceUrl: "https://www.allrecipes.com/recipe/14253/taco-salad-i/" },
+    "frozen tender chicken salad": { source: "Allrecipes", sourceUrl: "https://www.allrecipes.com/sticky-fingers-salad-recipe-8696356" },
+    "garlic butter ribeye dinner": { source: "Allrecipes", sourceUrl: "https://www.allrecipes.com/recipe/240522/easy-rib-eye-roast/" },
+    "ny strip + roasted potatoes": { source: "Food Network", sourceUrl: "https://www.foodnetwork.com/recipes/ny-strip-steak-with-chimichurri-sauce-and-crispy-herbed-potatoes-17930148" },
+    "pepper crusted sirloin": { source: "Allrecipes", sourceUrl: "https://www.allrecipes.com/recipe/42247/brandy-flamed-peppercorn-steak/" },
+    "balsamic glazed flank steak": { source: "Food Network", sourceUrl: "https://www.foodnetwork.com/recipes/robin-miller/grilled-flank-steak-with-bacon-balsamic-glaze-recipe-1950680" },
+    "chili lime skirt steak bowls": { source: "Serious Eats", sourceUrl: "https://www.seriouseats.com/chili-spiced-skirt-steak-tacos" },
+    "teriyaki steak tips + rice": { source: "Allrecipes", sourceUrl: "https://www.allrecipes.com/recipe/23921/beef-teriyaki/" },
+    "cast iron steak bites": { source: "Allrecipes", sourceUrl: "https://www.allrecipes.com/garlic-butter-steak-bites-recipe-11908362" },
+    "ranch steak chopped salad": { source: "Food Network", sourceUrl: "https://www.foodnetwork.com/recipes/steak-house-chopped-salad-3414549" },
+    "loaded steak nachos": { source: "Allrecipes", sourceUrl: "https://www.allrecipes.com/recipe/267998/steak-nachos/" },
+    "coffee chili rubbed sirloin": { source: "Allrecipes", sourceUrl: "https://www.allrecipes.com/coffee-rubbed-steak-recipe-8675624" },
+    "hawaiian glazed steak cubes": { source: "Allrecipes", sourceUrl: "https://www.allrecipes.com/recipe/229259/teriyaki-beef-kabobs/" },
+    "steak cheddar grits bowls": { source: "Food Network", sourceUrl: "https://www.foodnetwork.com/recipes/food-network-kitchen/southwestern-skirt-steak-with-cheese-grits-3364914" },
+    "herb crust strip steak": { source: "America's Test Kitchen", sourceUrl: "https://www.americastestkitchen.com/recipes/9249-cast-iron-steaks-with-herb-butter" },
+    "steak philly rice bowls": { source: "Taste of Home", sourceUrl: "https://www.tasteofhome.com/recipes/pat-s-king-of-steaks-philly-cheesesteak/" },
+    "bbq steak street tacos": { source: "Food Network", sourceUrl: "https://www.foodnetwork.com/recipes/ree-drummond/chili-orange-steak-street-tacos-21508341" },
+    "country cube steak gravy": { source: "Allrecipes", sourceUrl: "https://www.allrecipes.com/recipe/30693/country-fried-steak-and-milk-gravy/" },
+    "rosemary butter ribeye": { source: "Food & Wine", sourceUrl: "https://www.foodandwine.com/recipes/butter-basted-rib-eye-steaks" },
+    "southwest chicken cobb salad": { source: "Epicurious", sourceUrl: "https://www.epicurious.com/recipes/food/views/southwestern-cobb-salad-392449" },
+    "bbq ranch chopped salad": { source: "Epicurious", sourceUrl: "https://www.epicurious.com/recipes/food/views/chopped-salad-with-barbecue-ranch-dressing-375293" },
+    "chef salad dinner platter": { source: "Food Network", sourceUrl: "https://www.foodnetwork.com/recipes/kardeas-chefs-salad-11841776" },
+    "greek chicken salad bowls": { source: "Allrecipes", sourceUrl: "https://www.allrecipes.com/tzatziki-chicken-bowls-recipe-11880400" },
+    "honey sriracha chicken bowls": { source: "Allrecipes", sourceUrl: "https://www.allrecipes.com/recipe/283022/spicy-sriracha-chicken-stir-fry/" },
+    "loaded chicken baked potato": { source: "Food Network", sourceUrl: "https://www.foodnetwork.com/fnk/recipes/buffalo-chicken-stuffed-baked-potato-with-lime-sour-cream-and-quick-pickled-celery-11241648" },
+    "crispy chicken ranch wraps": { source: "Allrecipes", sourceUrl: "https://www.allrecipes.com/recipe/8630/warm-chicken-ranch-wraps/" },
+    "shredded chicken street tacos": { source: "Serious Eats", sourceUrl: "https://www.seriouseats.com/chicken-tinga-tacos-recipe" },
+    "creamy spinach chicken pasta": { source: "Food Network", sourceUrl: "https://www.foodnetwork.com/recipes/food-network-kitchen/cheesy-ditalini-with-chicken-and-spinach-8874988" },
+    "cheeseburger stuffed peppers": { source: "TODAY", sourceUrl: "https://www.today.com/recipes/cheeseburger-stuffed-peppers-t288924" },
+    "slow simmer beef barbacoa tacos": { source: "Food Network", sourceUrl: "https://www.foodnetwork.com/recipes/food-network-kitchen/beef-barbacoa-tacos-recipe-2112343" },
+    "crunchy beef skillet tacos": { source: "Allrecipes", sourceUrl: "https://www.allrecipes.com/crispy-fried-ground-beef-tacos-recipe-11781097" },
+    "cheeseburger soup": { source: "Taste of Home", sourceUrl: "https://www.tasteofhome.com/recipes/cheeseburger-soup/" },
+    "italian meatball skillet bake": { source: "Food Network", sourceUrl: "https://www.foodnetwork.com/recipes/ree-drummond/skillet-spaghetti-and-meatballs-8348901" },
+    "honey garlic pork chops": { source: "Allrecipes", sourceUrl: "https://www.allrecipes.com/recipe/285264/quick-and-easy-honey-garlic-pork-chops/" },
+    "sheet pan sausage potatoes": { source: "Allrecipes", sourceUrl: "https://www.allrecipes.com/recipe/272397/sausage-and-vegetable-sheet-pan-dinner/" },
+    "honey bbq pulled pork sliders": { source: "Taste of Home", sourceUrl: "https://www.tasteofhome.com/recipes/slow-cooker-hot-honey-barbecue-pulled-pork-sliders/" },
+    "carnitas cheese quesadillas": { source: "Food Network", sourceUrl: "https://www.foodnetwork.com/recipes/roasted-garlic-and-carnitas-quesadillas-recipe-1969143" },
+    "white queso chicken skillet": { source: "Allrecipes", sourceUrl: "https://www.allrecipes.com/recipe/261191/one-pan-sour-cream-chicken-enchilada-skillet/" },
+    "spinach artichoke chicken bake": { source: "Allrecipes", sourceUrl: "https://www.allrecipes.com/recipe/274192/keto-spinach-artichoke-chicken/" },
+    "one pot lasagna soup": { source: "Food Network", sourceUrl: "https://www.foodnetwork.com/recipes/food-network-kitchen/lasagna-soup-2268968" },
+    "taco stuffed bell peppers": { source: "Allrecipes", sourceUrl: "https://www.allrecipes.com/recipe/244862/taco-stuffed-peppers/" },
+    "king ranch chicken bake": { source: "Allrecipes", sourceUrl: "https://www.allrecipes.com/recipe/236805/king-ranch-chicken-casserole/" },
+    "grilled cheese tomato soup": { source: "Bon Appétit", sourceUrl: "https://www.bonappetit.com/recipe/tomato-grilled-cheese-soup" },
+    "lemon chicken piccata pasta": { source: "Food Network", sourceUrl: "https://www.foodnetwork.com/recipes/rachael-ray/chicken-piccata-pasta-toss-recipe2-1913492" },
+    "beefy mexican rice casserole": { source: "Allrecipes", sourceUrl: "https://www.allrecipes.com/recipe/279439/mexican-beef-and-rice-casserole/" },
+  };
+  Object.keys(trustedPublisherLinks).forEach((key) => {
+    if (!recipes[key]) return;
+    Object.assign(recipes[key], trustedPublisherLinks[key]);
+    recipes[key].steps = [];
+  });
+
   Object.assign(window.MEALBOX_SEED.mealCatalog, catalog);
   Object.assign(window.MEALBOX_RECIPES, recipes);
   const alsoSteak = [

@@ -913,7 +913,55 @@ label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem;
   line-height: 1.45;
 }
 
-.recipe-source a { color: var(--cyan); }
+.recipe-source a,
+.recipe-ext-link,
+.week-recipe-link a {
+  color: var(--cyan);
+}
+
+.recipe-cta {
+  margin: 0.5rem 0 0;
+}
+
+.btn-recipe-external,
+.btn-recipe-ext-card {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.55rem 0.85rem;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.82rem;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.btn-recipe-external {
+  background: var(--lime);
+  color: #0b0f14;
+  border: none;
+}
+
+.btn-recipe-ext-card {
+  background: transparent;
+  color: var(--cyan);
+  border: 1px solid var(--cyan);
+}
+
+.week-recipe-link {
+  margin-bottom: 0.65rem;
+  font-weight: 600;
+}
+
+.week-recipe-link a {
+  text-decoration: none;
+}
+
+.week-recipe-link a:hover,
+.btn-recipe-ext-card:hover {
+  text-decoration: underline;
+}
 
 @media (max-width: 560px) {
   .recipe-dialog-cols { grid-template-columns: 1fr; }

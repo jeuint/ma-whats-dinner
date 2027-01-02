@@ -363,12 +363,37 @@
 
   function findRecipeMeta(mealKey) {
     const recipes = window.MEALBOX_RECIPES || {};
-    if (recipes[mealKey]) return recipes[mealKey];
-    const lower = mealKey.toLowerCase();
-    for (const [k, v] of Object.entries(recipes)) {
-      if (lower.includes(k) || k.includes(lower)) return v;
+    const links = window.MEALBOX_RECIPE_LINKS || {};
+    let meta = null;
+    if (recipes[mealKey]) meta = { ...recipes[mealKey] };
+    else {
+      const lower = mealKey.toLowerCase();
+      for (const [k, v] of Object.entries(recipes)) {
+        if (lower.includes(k) || k.includes(lower)) {
+          meta = { ...v };
+          break;
+        }
+      }
     }
-    return { pitch: "Family favorite—full grocery list in This week.", tags: [], steps: [] };
+    if (!meta) meta = { pitch: "Family favorite—grocery list in This week.", tags: [], steps: [] };
+    const lk = recipes[mealKey] ? mealKey : catalogKeyForDisplay(mealKey);
+    if (links[lk]) meta = { ...meta, ...links[lk] };
+    return meta;
+  }
+
+  function recipeExternalLinkHtml(meta, className = "recipe-source") {
+    if (!meta?.sourceUrl) return "";
+    const label = meta.source ? `${meta.source} recipe` : "Full recipe";
+    return `<p class="${className}"><a class="recipe-ext-link" href="${meta.sourceUrl}" target="_blank" rel="noopener noreferrer">Open ${label} ↗</a></p>`;
+  }
+
+  function recipeCtaHtml(meta) {
+    if (!meta?.sourceUrl) return "";
+    const who = meta.source || "the publisher";
+    return `<div class="recipe-cta">
+      <a class="btn-recipe-external" href="${meta.sourceUrl}" target="_blank" rel="noopener noreferrer">Cook from ${who} ↗</a>
+      <p class="hint">Real steps, temps, and photos on their site. Below is our grocery list for this house.</p>
+    </div>`;
   }
 
   function displayNameForKey(key) {
@@ -465,6 +490,9 @@
         ? '<span class="hp-badge">High protein</span>'
         : "";
       card.className = "recipe-pick-card";
+      const extLink = meta.sourceUrl
+        ? `<a class="btn-recipe-ext-card" href="${meta.sourceUrl}" target="_blank" rel="noopener noreferrer">${meta.source ? meta.source + " ↗" : "Recipe ↗"}</a>`
+        : "";
       card.innerHTML = `
         <img src="${img}" alt="" loading="lazy" referrerpolicy="no-referrer" />
         <div class="pick-body">
@@ -472,17 +500,19 @@
           <p class="pitch">${meta.pitch || ""}</p>
           <p class="meta">${mins} min · ${tags.slice(0, 3).join(" · ") || "dinner"}</p>
           <div class="pick-actions">
-            <button type="button" class="btn-open-recipe">See recipe</button>
+            ${extLink}
+            <button type="button" class="btn-open-recipe">${meta.sourceUrl ? "Grocery list" : "See recipe"}</button>
             <button type="button" class="btn-like ${liked ? "liked" : ""}">${liked ? "Saved" : "Sounds good"}</button>
           </div>
         </div>`;
       card.querySelector(".btn-open-recipe").addEventListener("click", () => openRecipeDialog(key, title));
+      card.querySelector(".btn-recipe-ext-card")?.addEventListener("click", (e) => e.stopPropagation());
       card.querySelector(".btn-like").addEventListener("click", (e) => {
         e.stopPropagation();
         toggleLiked(key);
       });
       card.addEventListener("click", (e) => {
-        if (e.target.closest("button")) return;
+        if (e.target.closest("button") || e.target.closest("a")) return;
         openRecipeDialog(key, title);
       });
       grid.appendChild(card);
@@ -503,6 +533,9 @@
         const liked = getLiked().includes(key);
         const card = document.createElement("article");
         card.className = "recipe-pick-card rich-pick-card";
+        const richExt = r.sourceUrl
+          ? `<a class="btn-recipe-ext-card" href="${r.sourceUrl}" target="_blank" rel="noopener noreferrer">${r.source ? r.source + " ↗" : "Recipe ↗"}</a>`
+          : "";
         card.innerHTML = `
         <img src="${img}" alt="" loading="lazy" referrerpolicy="no-referrer" />
         <div class="pick-body">
@@ -512,18 +545,20 @@
           <p class="pitch">${r.pitch || ""}</p>
           <p class="meta">${r.mins || 45} min · cap under $250</p>
           <div class="pick-actions">
-            <button type="button" class="btn-open-recipe">See recipe</button>
+            ${richExt}
+            <button type="button" class="btn-open-recipe">${r.sourceUrl ? "Grocery list" : "See recipe"}</button>
             <button type="button" class="btn-like ${liked ? "liked" : ""}">${liked ? "Saved" : "Sounds good"}</button>
           </div>
         </div>`;
         card.querySelector(".btn-open-recipe").addEventListener("click", () => openRecipeDialog(key, title));
+        card.querySelector(".btn-recipe-ext-card")?.addEventListener("click", (e) => e.stopPropagation());
         card.querySelector(".btn-like").addEventListener("click", (e) => {
           e.stopPropagation();
           toggleLiked(key);
           renderRichPanel();
         });
         card.addEventListener("click", (e) => {
-          if (e.target.closest("button")) return;
+          if (e.target.closest("button") || e.target.closest("a")) return;
           openRecipeDialog(key, title);
         });
         grid.appendChild(card);
@@ -547,9 +582,11 @@
       : findRecipeMeta(key);
     const body = document.getElementById("recipe-dialog-body");
     const steps =
-      meta.steps && meta.steps.length
-        ? "<ol class=\"recipe-steps\">" + meta.steps.map((s) => `<li>${s}</li>`).join("") + "</ol>"
-        : "<p class=\"hint\">Steps coming soon—use ingredients from This week.</p>";
+      meta.sourceUrl
+        ? recipeCtaHtml(meta)
+        : meta.steps && meta.steps.length
+          ? "<ol class=\"recipe-steps\">" + meta.steps.map((s) => `<li>${s}</li>`).join("") + "</ol>"
+          : "<p class=\"hint\">No publisher link yet—use ingredients from This week.</p>";
     const items =
       catalog && catalog.items
         ? "<ul class=\"recipe-ing\">" +
@@ -570,21 +607,15 @@
     const richCost = rich
       ? `<p class="rich-cost-line"><strong>Est. grocery:</strong> ~$${rich.estCost} for 3–4 (under $250 cap) · ${rich.vibe || ""}</p>`
       : "";
-    const sourceLine =
-      meta.sourceUrl && meta.source
-        ? `<p class="recipe-source">Adapted from <a href="${meta.sourceUrl}" target="_blank" rel="noopener noreferrer">${meta.source}</a> — written here in simple steps for our house.</p>`
-        : meta.sourceUrl
-          ? `<p class="recipe-source"><a href="${meta.sourceUrl}" target="_blank" rel="noopener noreferrer">See original recipe</a> (we simplified the steps).</p>`
-          : "";
     body.innerHTML = `
       <h2>${title}</h2>
       <p class="pitch">${meta.pitch || ""}</p>
-      ${sourceLine}
+      ${meta.sourceUrl ? "" : recipeExternalLinkHtml(meta)}
       ${richCost}
       ${hpBlock}
       <div class="recipe-dialog-cols">
-        <div><h4>Get this</h4>${items}</div>
-        <div><h4>How to make it (simple)</h4>${steps}${season}</div>
+        <div><h4>Grocery for this house</h4>${items}</div>
+        <div><h4>${meta.sourceUrl ? "How to cook it" : "How to make it (simple)"}</h4>${steps}${season}</div>
       </div>`;
     const likeBtn = document.getElementById("recipe-like-btn");
     likeBtn.textContent = getLiked().includes(key) ? "Remove from yes list" : "Sounds good";
@@ -781,7 +812,10 @@
             ? `<aside class="hp-inline"><span class="season-label">High protein</span><p>${boost.note}</p></aside>`
             : "";
         const seasonBlock = `<aside class="seasonings"><span class="season-label">Seasoning</span><p>${seasonText}</p>${hpNote}</aside>`;
-        detailHtml = `<div class="meal-detail-row">${ingList || ""}${seasonBlock}</div>`;
+        const mealKey = catalogKeyForDisplay(day.meal);
+        const weekMeta = findRecipeMeta(mealKey);
+        const weekRecipeLink = recipeExternalLinkHtml(weekMeta, "week-recipe-link");
+        detailHtml = `<div class="meal-detail-row">${weekRecipeLink}${ingList || ""}${seasonBlock}</div>`;
       }
       const title = day.flex
         ? "Flex night"
