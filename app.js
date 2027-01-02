@@ -167,30 +167,75 @@
     renderRecipeBoard();
   }
 
+  const PROTEIN_LINE_RULES = [
+    { re: /chicken wing/, extra: { name: "chicken wings", qty: 0.5, unit: "lb" } },
+    { re: /chicken drumstick/, extra: { name: "chicken drumsticks", qty: 0.5, unit: "lb" } },
+    { re: /frozen chicken tender|chicken tender/, extra: { name: "frozen chicken tenders", qty: 0.5, unit: "lb" } },
+    { re: /chicken thigh/, extra: { name: "chicken thighs", qty: 0.5, unit: "lb" } },
+    { re: /shredded chicken|cooked chicken/, extra: { name: "cooked chicken", qty: 0.5, unit: "lb" } },
+    { re: /chicken breast|chicken leg|chicken supreme/, extra: { name: "chicken breast", qty: 0.5, unit: "lb" } },
+    { re: /\bchicken\b/, extra: { name: "chicken breast", qty: 0.5, unit: "lb" } },
+    { re: /ground beef/, extra: { name: "ground beef", qty: 0.5, unit: "lb" } },
+    { re: /cube steak/, extra: { name: "cube steak", qty: 0.5, unit: "lb" } },
+    { re: /ny strip|ribeye cap|picanha|ribeye|filet mignon|tenderloin|center-cut/, extra: { name: "ribeye steak", qty: 0.5, unit: "lb" } },
+    { re: /sirloin|skirt steak|flank steak|strip steak|steak tip/, extra: { name: "sirloin steak", qty: 0.5, unit: "lb" } },
+    { re: /\bsteak\b|beef tenderloin/, extra: { name: "sirloin steak", qty: 0.5, unit: "lb" } },
+    { re: /pork tenderloin/, extra: { name: "pork tenderloin", qty: 0.5, unit: "lb" } },
+    { re: /pork chop|pork shoulder|pulled pork|carnitas/, extra: { name: "pork chops", qty: 0.5, unit: "lb" } },
+    { re: /italian sausage|\bsausage\b/, extra: { name: "italian sausage", qty: 0.5, unit: "lb" } },
+    { re: /hot dog/, extra: { name: "hot dogs", qty: 4, unit: "count" } },
+    { re: /pepperoni/, extra: { name: "pepperoni", qty: 3, unit: "oz" } },
+    { re: /duck breast|duck leg/, extra: { name: "duck breast", qty: 0.5, unit: "lb" } },
+    { re: /lamb loin|rack of lamb|frenched rack/, extra: { name: "boneless lamb loin", qty: 0.5, unit: "lb" } },
+    { re: /shrimp|salmon|tilapia|cod|\bfish\b/, extra: { name: "shrimp", qty: 0.5, unit: "lb" } },
+  ];
+
+  function primaryProteinExtraForCatalog(catalog) {
+    const items = catalog?.items;
+    if (!items?.length) return null;
+    for (const item of items) {
+      const n = (item.name || "").toLowerCase();
+      for (const rule of PROTEIN_LINE_RULES) {
+        if (rule.re.test(n)) return { ...rule.extra };
+      }
+    }
+    return null;
+  }
+
+  function buildAutoProteinBoost(mealKey) {
+    const rich = (window.MEALBOX_RICH || {})[mealKey];
+    const catalog =
+      rich?.items
+        ? { items: rich.items }
+        : window.MEALBOX_SEED.mealCatalog[mealKey] || findCatalog(mealKey);
+    const extra = primaryProteinExtraForCatalog(catalog);
+    if (!extra) return null;
+    return {
+      note: `Add ${formatQty(extra.qty)} ${extra.unit} ${extra.name} — same protein as this dish.`,
+      extras: [extra],
+      tags: ["protein"],
+    };
+  }
+
   function getProteinBoost(key) {
     const p = window.MEALBOX_PROTEIN || {};
+    const exact = mealKeyForProtein(key);
+    if (p[exact]) return p[exact];
     if (p[key]) return p[key];
-    const lower = (key || "").toLowerCase();
-    for (const [k, v] of Object.entries(p)) {
-      if (lower.includes(k) || k.includes(lower)) return v;
-    }
-    return window.MEALBOX_PROTEIN_FALLBACK || null;
+    return buildAutoProteinBoost(exact) || buildAutoProteinBoost(key);
+  }
+
+  function mealKeyForProtein(displayOrKey) {
+    const lower = (displayOrKey || "").toLowerCase();
+    const cat = window.MEALBOX_SEED.mealCatalog || {};
+    if (cat[lower]) return lower;
+    return catalogKeyForDisplay(displayOrKey);
   }
 
   function mealHasHighProteinLabel(key, meta) {
     const tags = meta?.tags || [];
     if (tags.includes("protein")) return true;
-    const p = window.MEALBOX_PROTEIN || {};
-    let entry = p[key];
-    if (!entry) {
-      const lower = (key || "").toLowerCase();
-      for (const [k, v] of Object.entries(p)) {
-        if (lower.includes(k) || k.includes(lower)) {
-          entry = v;
-          break;
-        }
-      }
-    }
+    const entry = getProteinBoost(key);
     if (!entry) return false;
     if (entry.badge === "HP") return true;
     return (entry.tags || []).includes("protein");
